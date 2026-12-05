@@ -29,7 +29,7 @@ export default defineConfig({
   webServer: {
     command: development
       ? "pnpm dev --port 3100"
-      : "pnpm build && node .next/standalone/server.js",
+      : "pnpm build && node scripts/prepare-standalone.mjs && node .next/standalone/server.js",
     url: baseURL,
     reuseExistingServer: false,
     timeout: 300_000,

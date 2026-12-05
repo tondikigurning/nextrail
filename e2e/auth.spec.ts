@@ -3,6 +3,12 @@ import { AuthPage } from "./pages/auth-page";
 import { TasksPage } from "./pages/tasks-page";
 import { createUser } from "./factories/user";
 
+test("should hydrate the sign-in form when the page loads", async ({
+  page,
+}) => {
+  await new AuthPage(page).expectHydratedSignIn();
+});
+
 for (const mode of ["sign-in", "sign-up"] as const) {
   test(`should keep credentials out of the URL when ${mode} submits before hydration`, async ({
     browser,

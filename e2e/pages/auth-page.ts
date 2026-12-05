@@ -24,6 +24,13 @@ export class AuthPage {
   async expectSignIn() {
     await expect(this.page).toHaveURL(/\/sign-in/);
   }
+  async expectHydratedSignIn() {
+    await this.page.goto("/sign-in");
+    await this.waitForHydration();
+    await expect(
+      this.page.getByRole("button", { name: "Sign in" }),
+    ).toBeEnabled();
+  }
   async visitProtected() {
     await this.page.goto("/dashboard/tasks");
   }
