@@ -52,8 +52,7 @@ function stringProperty(entry: ts.ObjectLiteralExpression, key: string) {
   )?.initializer;
 }
 
-export function registerDashboardNav(source: string, names: Names) {
-  const href = `/dashboard/${names.pluralKebab}`;
+export function readDashboardNav(source: string) {
   const file = parse(source, "dashboard-nav.ts");
   const registry = file.statements
     .filter(ts.isVariableStatement)
@@ -66,8 +65,7 @@ export function registerDashboardNav(source: string, names: Names) {
       "Expected dashboardNav to be an array in dashboard-nav.ts.",
     );
   }
-  let found = false;
-  for (const entry of registry.elements) {
+  const entries = registry.elements.map((entry) => {
     if (!ts.isObjectLiteralExpression(entry)) {
       throw new Error("Expected object entries in dashboardNav.");
     }
@@ -83,8 +81,18 @@ export function registerDashboardNav(source: string, names: Names) {
         "Expected literal href and label values in dashboardNav.",
       );
     }
-    if (entryHref.text !== href) continue;
-    if (found || label.text !== names.pluralTitle) {
+    return { href: entryHref.text, label: label.text };
+  });
+  return { file, registry, entries };
+}
+
+export function registerDashboardNav(source: string, names: Names) {
+  const href = `/dashboard/${names.pluralKebab}`;
+  const { file, registry, entries } = readDashboardNav(source);
+  let found = false;
+  for (const entry of entries) {
+    if (entry.href !== href) continue;
+    if (found || entry.label !== names.pluralTitle) {
       throw new Error(`Conflicting dashboard nav entry: ${href}.`);
     }
     found = true;
