@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useHydrated } from "@/components/shared/use-hydrated";
 import { useSidebarStore } from "./sidebar.store";
 interface DashboardShellProps {
   children: ReactNode;
@@ -17,6 +18,7 @@ export function DashboardShell({
   signOut,
 }: DashboardShellProps) {
   const { theme, setTheme } = useTheme();
+  const hydrated = useHydrated();
   const open = useSidebarStore((state) => state.open);
   const setOpen = useSidebarStore((state) => state.setOpen);
   const nav = (
@@ -51,6 +53,7 @@ export function DashboardShell({
               variant="ghost"
               size="icon"
               className="md:hidden"
+              disabled={!hydrated}
               onClick={() => setOpen(true)}
               aria-label="Open navigation"
             >
@@ -63,6 +66,7 @@ export function DashboardShell({
             <Button
               variant="ghost"
               size="icon"
+              disabled={!hydrated}
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               aria-label="Toggle theme"
             >

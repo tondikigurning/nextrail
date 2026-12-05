@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useHydrated } from "@/components/shared/use-hydrated";
 import { toggleTaskAction } from "../actions/toggle-task.action";
 interface TaskItem {
   id: string;
@@ -13,6 +14,7 @@ interface TaskToggleListProps {
   userId: string;
 }
 export function TaskToggleList({ initialTasks, userId }: TaskToggleListProps) {
+  const hydrated = useHydrated();
   const client = useQueryClient();
   const queryKey = ["tasks", userId];
   const query = useQuery<TaskItem[]>({
@@ -56,7 +58,8 @@ export function TaskToggleList({ initialTasks, userId }: TaskToggleListProps) {
             <li key={task.id} className="flex items-center gap-4 p-4">
               <Checkbox
                 checked={task.completed}
-                disabled={toggle.isPending}
+                data-hydrated={hydrated}
+                disabled={!hydrated || toggle.isPending}
                 onCheckedChange={(completed) =>
                   toggle.mutate({ id: task.id, completed })
                 }
