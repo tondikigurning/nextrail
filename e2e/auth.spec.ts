@@ -1,6 +1,32 @@
 import { test } from "./support/fixtures";
 import { AuthPage } from "./pages/auth-page";
 import { TasksPage } from "./pages/tasks-page";
+import { createUser } from "./factories/user";
+
+for (const mode of ["sign-in", "sign-up"] as const) {
+  test(`should keep credentials out of the URL when ${mode} submits before hydration`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      baseURL: "http://localhost:3100",
+    });
+    try {
+      await context.route("**/*", async (route) => {
+        if (
+          route.request().resourceType() === "script" &&
+          route.request().url().includes("/_next/")
+        )
+          await route.abort();
+        else await route.continue();
+      });
+      await new AuthPage(
+        await context.newPage(),
+      ).expectSafeUnhydratedSubmission(mode, createUser());
+    } finally {
+      await context.close();
+    }
+  });
+}
 
 test("should create a session when a visitor signs up", async ({
   page,

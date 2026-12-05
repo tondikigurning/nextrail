@@ -56,6 +56,7 @@ export class TasksPage {
     await expect(this.page.getByRole("link", { name: title })).toHaveCount(0);
   }
   private async fill(task: TaskData) {
+    await expect(this.page.locator('form[data-hydrated="true"]')).toBeVisible();
     await this.page.getByLabel("Title").fill(task.title);
     await this.page.getByLabel("Description").fill(task.description);
   }
