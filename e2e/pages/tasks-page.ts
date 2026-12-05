@@ -35,8 +35,10 @@ export class TasksPage {
       name: new RegExp(`^Mark ${title} (complete|incomplete)$`),
     });
     await expect(checkbox).toHaveAttribute("data-hydrated", "true");
-    await checkbox.check();
-    await expect(checkbox).toBeChecked();
+    await checkbox.click();
+    await expect(
+      this.page.getByRole("checkbox", { name: `Mark ${title} incomplete` }),
+    ).toBeChecked();
     await expect(checkbox).toBeEnabled();
   }
   async expectCompleted(title: string) {
