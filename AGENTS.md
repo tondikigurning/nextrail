@@ -32,6 +32,7 @@ use the skills that match your task. See [PRD](docs/PRD.md) for scope and
 | Explore the running app, maintain e2e specs, or capture browser evidence | [agentic-testing](.agents/skills/agentic-testing/SKILL.md) |
 | Review changes or prepare a pull request | [code-review](.agents/skills/code-review/SKILL.md) |
 | Audit auth, user input, caching, or performance-sensitive changes | [security-performance-audit](.agents/skills/security-performance-audit/SKILL.md) |
+| Add or change a feature that accepts user input displayed in the UI or used in links | Also use [security-performance-audit](.agents/skills/security-performance-audit/SKILL.md) before finishing |
 
 ## Structure
 
@@ -64,8 +65,11 @@ module layering, ownership checks, UI, and tests.
 
 ## Definition of done
 
-`pnpm verify` passes, new behavior has tests, and the relevant skills are
-satisfied. Keep this file current when commands or structure change.
+Run `pnpm verify` before ending the turn and report the result in the final
+response. If it cannot run, state why and report verification as incomplete.
+Work is complete when `pnpm verify` passes, new behavior has tests, and the
+relevant skills are satisfied. Keep this file current when commands or structure
+change.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

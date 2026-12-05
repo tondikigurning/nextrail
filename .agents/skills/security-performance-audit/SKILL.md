@@ -1,6 +1,6 @@
 ---
 name: security-performance-audit
-description: Use when reviewing authentication, authorization, user input, redirects, cookies, caching, or performance-sensitive application changes.
+description: Use for user input rendered in the UI, links, and forms, and when reviewing authentication, authorization, other user input, redirects, cookies, caching, or performance-sensitive application changes.
 ---
 
 # Security and performance audit
