@@ -21,9 +21,9 @@ run `pnpm db:migrate`. Tests create unique users and remove their own data.
 
 Run `pnpm test:integration` for the PostgreSQL service tests. Install Chromium
 with `pnpm exec playwright install chromium`, then run `pnpm e2e`. Playwright
-starts its own development server on port 3100 and sets its auth URL to match.
-To test the production server, run `pnpm build` and then
-`E2E_PRODUCTION=1 pnpm e2e` in Git Bash. Failure evidence and the HTML report
+builds and starts its own production server on port 3100 and sets its auth URL to match.
+To use the development server instead, run `E2E_DEV=1 pnpm e2e` in Git Bash.
+Failure evidence and the HTML report
 are written to `artifacts/`.
 
 The production image can be built with `docker build -t nextrail .`. Supply
