@@ -1,0 +1,79 @@
+"use client";
+import Link from "next/link";
+import { Menu, Moon, Sun, ListTodo } from "lucide-react";
+import { useTheme } from "next-themes";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useSidebarStore } from "./sidebar.store";
+interface DashboardShellProps {
+  children: ReactNode;
+  userName: string;
+  signOut: ReactNode;
+}
+export function DashboardShell({
+  children,
+  userName,
+  signOut,
+}: DashboardShellProps) {
+  const { theme, setTheme } = useTheme();
+  const open = useSidebarStore((state) => state.open);
+  const setOpen = useSidebarStore((state) => state.setOpen);
+  const nav = (
+    <nav className="space-y-1 p-4">
+      <Link
+        href="/dashboard/tasks"
+        onClick={() => setOpen(false)}
+        className="bg-sidebar-accent flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium"
+      >
+        <ListTodo className="size-4" /> Tasks
+      </Link>
+    </nav>
+  );
+  return (
+    <div className="bg-background min-h-screen md:flex">
+      <aside className="bg-sidebar hidden w-60 shrink-0 border-r md:block">
+        <Link href="/" className="block border-b px-6 py-5 font-semibold">
+          nextrail
+        </Link>
+        {nav}
+      </aside>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="left" className="bg-sidebar">
+          <SheetTitle className="p-4">nextrail</SheetTitle>
+          {nav}
+        </SheetContent>
+      </Sheet>
+      <div className="min-w-0 flex-1">
+        <header className="flex h-16 items-center justify-between gap-3 border-b px-4 sm:px-8">
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden"
+              onClick={() => setOpen(true)}
+              aria-label="Open navigation"
+            >
+              <Menu />
+            </Button>
+            <span className="text-muted-foreground text-sm">Workspace</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="hidden text-sm sm:block">{userName}</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              aria-label="Toggle theme"
+            >
+              <Sun className="dark:hidden" />
+              <Moon className="hidden dark:block" />
+            </Button>
+            {signOut}
+          </div>
+        </header>
+        <main className="mx-auto max-w-5xl p-4 sm:p-8">{children}</main>
+      </div>
+    </div>
+  );
+}
