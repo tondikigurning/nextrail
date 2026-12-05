@@ -8,3 +8,4 @@ export {
   sessionsRelations,
   accountsRelations,
 } from "@/modules/auth/db/schema";
+export { tasks, tasksRelations } from "@/modules/tasks/db/schema";
