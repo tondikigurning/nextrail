@@ -168,6 +168,43 @@ describe("repository lint guardrails", () => {
     ).toEqual([]);
   });
 
+  it.each([
+    ["modules/alpha/components/source.tsx", "<a href={url}>Source</a>"],
+    ["app/source/page.tsx", "<a href={`/source/${id}`}>Source</a>"],
+    ["app/source/page.jsx", "<a {...props}>Source</a>"],
+  ])("restricts dynamic raw anchors in %s", async (filePath, anchor) => {
+    const [result] = await eslint.lintText(`export const source = ${anchor};`, {
+      filePath,
+    });
+    expect(result.messages).toContainEqual(
+      expect.objectContaining({
+        ruleId: "no-restricted-syntax",
+        message: expect.stringContaining("@/components/shared/external-link"),
+      }),
+    );
+  });
+
+  it.each([
+    '<a href="https://example.test">Source</a>',
+    '<a href={"https://example.test"}>Source</a>',
+    "<a href={`https://example.test`}>Source</a>",
+    "<ExternalLink href={url}>Source</ExternalLink>",
+    "<Link href={`/source/${id}`}>Source</Link>",
+  ])("allows %s in application code", async (link) => {
+    expect(
+      await ruleIds(`export const source = ${link};`, "app/source/page.tsx"),
+    ).not.toContain("no-restricted-syntax");
+  });
+
+  it("allows a dynamic anchor in the shared link component", async () => {
+    expect(
+      await ruleIds(
+        "export const source = <a href={url}>Source</a>;",
+        "components/shared/external-link.tsx",
+      ),
+    ).not.toContain("no-restricted-syntax");
+  });
+
   it("applies file-specific limits before generic component limits", async () => {
     const code = Array.from(
       { length: 81 },

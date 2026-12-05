@@ -10,6 +10,10 @@ const limit = (max) => [
   { max, skipBlankLines: true, skipComments: true },
 ];
 
+const rawAnchor = "JSXOpeningElement[name.type='JSXIdentifier'][name.name='a']";
+const externalLinkMessage =
+  "Use ExternalLink from @/components/shared/external-link for dynamic external URLs, or next/link for internal routes.";
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -48,6 +52,25 @@ export default defineConfig([
   { files: ["**/*.action.ts"], rules: { "max-lines": limit(60) } },
   { files: ["**/*.service.ts"], rules: { "max-lines": limit(250) } },
   { files: ["**/*.schema.ts"], rules: { "max-lines": limit(100) } },
+  {
+    files: ["{modules,app}/**/*.{js,jsx,ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            `${rawAnchor} > JSXAttribute[name.name='href'][value.type='JSXExpressionContainer']` +
+            ":not([value.expression.type='Literal'][value.expression.value=type(string)])" +
+            ":not([value.expression.type='TemplateLiteral'][value.expression.expressions.length=0])",
+          message: externalLinkMessage,
+        },
+        {
+          selector: `${rawAnchor} > JSXSpreadAttribute`,
+          message: externalLinkMessage,
+        },
+      ],
+    },
+  },
   {
     files: ["modules/*/schemas/**/*.ts"],
     rules: {
