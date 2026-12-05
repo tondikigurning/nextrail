@@ -9,7 +9,11 @@ Target stack and scope: `docs/PRD.md`. Rules: `docs/CODE_STANDARD.md`.
 - `pnpm lint`       ESLint
 - `pnpm typecheck`  TypeScript check
 - `pnpm test`       Unit tests (Vitest)
-- `pnpm verify`     lint + typecheck + test. Run before claiming done.
+- `pnpm verify`     lint + typecheck + test + check:env. Run before claiming done.
+- `pnpm check:env` Check `.env.example` against the environment schemas
+- `pnpm db:generate` Generate Drizzle migrations
+- `pnpm db:migrate` Apply Drizzle migrations
+- `pnpm db:seed` Run the seed script
 
 ## Structure
 `app/` routing only · `modules/<domain>/` domain logic · `components/{ui,layout,shared}` ·
@@ -22,6 +26,10 @@ Target stack and scope: `docs/PRD.md`. Rules: `docs/CODE_STANDARD.md`.
 4. File size limits per file type are enforced by lint; split files instead of raising limits.
 5. Server Components by default; `"use client"` only on the smallest leaf (review convention).
 6. Code, comments, errors, and docs are in English (review convention).
+7. Validate environment variables in `lib/env.ts`; keep `.env.example` synchronized. Use `lib/logger.ts` for structured logging and never log secrets.
+8. Use `publicAction` or `authedAction` from `lib/safe-action.ts` for actions; services return `Result`.
+
+The two shared-to-module import exceptions are `lib/db/schema.ts` importing module database tables, and `lib/safe-action.ts` importing `modules/auth/server`.
 
 ## Definition of done
 `pnpm verify` passes and new behavior has tests. Update this file if commands or structure changed.

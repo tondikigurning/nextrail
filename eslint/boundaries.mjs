@@ -59,8 +59,19 @@ export const boundaries = {
       if (!target) return;
       const parts = relativeParts(modulesRoot, target);
       if (!parts.length) return;
-      if (inShared) context.report({ node, messageId: "shared" });
+      const schemaException =
+        filename === path.join(root, "lib", "db", "schema.ts") &&
+        parts[1] === "db" &&
+        parts.length >= 3;
+      const authException =
+        filename === path.join(root, "lib", "safe-action.ts") &&
+        parts[0] === "auth" &&
+        parts.length === 2 &&
+        /^(server)(\.[cm]?[jt]s)?$/.test(parts[1]);
+      if (inShared && !schemaException && !authException)
+        context.report({ node, messageId: "shared" });
       else if (
+        !inShared &&
         parts[0] !== currentModule &&
         !(
           parts.length === 1 ||

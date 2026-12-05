@@ -9,6 +9,46 @@ async function ruleIds(code: string, filePath: string) {
 }
 
 describe("repository lint guardrails", () => {
+  it("allows only module database imports from the schema index", async () => {
+    expect(
+      await ruleIds(
+        "export { x } from '@/modules/auth/db/schema';",
+        "lib/db/schema.ts",
+      ),
+    ).not.toContain("local/boundaries");
+    expect(
+      await ruleIds(
+        "export { x } from '@/modules/auth/server';",
+        "lib/db/schema.ts",
+      ),
+    ).toContain("local/boundaries");
+    expect(
+      await ruleIds(
+        "export { x } from '@/modules/auth/db/schema';",
+        "lib/other.ts",
+      ),
+    ).toContain("local/boundaries");
+  }, 30_000);
+  it("allows only the auth server API from the safe action client", async () => {
+    expect(
+      await ruleIds(
+        "import { x } from '@/modules/auth/server'; export { x };",
+        "lib/safe-action.ts",
+      ),
+    ).not.toContain("local/boundaries");
+    expect(
+      await ruleIds(
+        "import { x } from '@/modules/auth/db/schema'; export { x };",
+        "lib/safe-action.ts",
+      ),
+    ).toContain("local/boundaries");
+    expect(
+      await ruleIds(
+        "import { x } from '@/modules/other/server'; export { x };",
+        "lib/safe-action.ts",
+      ),
+    ).toContain("local/boundaries");
+  });
   it("restricts cross-module internals for aliases and relative paths", async () => {
     for (const source of [
       "@/modules/beta/services/private",

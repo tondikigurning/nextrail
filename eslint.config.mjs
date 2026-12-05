@@ -62,6 +62,10 @@ export default defineConfig([
     },
   },
   {
+    files: ["lib/db/schema.ts", "lib/safe-action.ts"],
+    rules: { "no-restricted-imports": "off" },
+  },
+  {
     files: [
       "app/**/{page,layout,loading,error,not-found,route}.{ts,tsx}",
       "{middleware,proxy}.{ts,tsx}",
