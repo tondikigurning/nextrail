@@ -1,3 +1,4 @@
+// @gen-module-todo: review the fields shown in the list.
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/modules/auth/server";

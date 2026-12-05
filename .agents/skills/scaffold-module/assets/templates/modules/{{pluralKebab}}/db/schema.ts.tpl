@@ -1,3 +1,4 @@
+// @gen-module-todo: customize the table fields.
 import { relations } from "drizzle-orm";
 import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "@/lib/db/schema";
@@ -11,7 +12,8 @@ const table = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     title: text().notNull(),
-    description: text().notNull().default(""),
+    scaffoldDescription: text().notNull().default(""),
+    scaffoldUrl: text().notNull().default(""),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true })
       .notNull()

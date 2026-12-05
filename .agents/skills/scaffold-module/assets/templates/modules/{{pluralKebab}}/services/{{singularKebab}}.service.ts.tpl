@@ -1,3 +1,4 @@
+// @gen-module-todo: customize the persisted fields.
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import type { Result } from "@/lib/result";
@@ -26,18 +27,18 @@ export const {{singularCamel}}Service = {
       .limit(1);
     return data ? { ok: true, data } : missing;
   },
-  async create(userId: string, { title, description }: {{singularPascal}}Input): Promise<Result<RecordRow>> {
+  async create(userId: string, { title, scaffoldDescription, scaffoldUrl }: {{singularPascal}}Input): Promise<Result<RecordRow>> {
     const [data] = await db
       .insert(table)
-      .values({ title, description, userId })
+      .values({ title, scaffoldDescription, scaffoldUrl, userId })
       .returning();
     if (!data) throw new Error("{{singularPascal}} insert returned no row");
     return { ok: true, data };
   },
-  async update(userId: string, { id, title, description }: Update{{singularPascal}}Input): Promise<RecordResult> {
+  async update(userId: string, { id, title, scaffoldDescription, scaffoldUrl }: Update{{singularPascal}}Input): Promise<RecordResult> {
     const [data] = await db
       .update(table)
-      .set({ title, description })
+      .set({ title, scaffoldDescription, scaffoldUrl })
       .where(and(eq(table.id, id), eq(table.userId, userId)))
       .returning();
     return data ? { ok: true, data } : missing;

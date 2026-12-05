@@ -3,6 +3,8 @@ import type { moduleNames } from "./names";
 
 type Names = ReturnType<typeof moduleNames>;
 
+export const e2eDatabasePath = "e2e/support/database.ts";
+
 function parse(source: string, filename: string) {
   return ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
 }
@@ -105,4 +107,30 @@ export function registerDashboardNav(source: string, names: Names) {
     entry +
     source.slice(start)
   );
+}
+
+export function registerE2eDatabase(source: string, names: Names) {
+  const anchor = "    // Insert generated module seed methods here.";
+  if (source.split(anchor).length !== 2) {
+    throw new Error(
+      `Expected one seed method insertion point in ${e2eDatabasePath}.`,
+    );
+  }
+  const method = `seed${names.singularPascal}`;
+  const existingMethod = new RegExp(`^\\s*async ${method}\\s*\\(`, "m");
+  if (existingMethod.test(source)) {
+    throw new Error(`Conflicting e2e seed method: ${method}.`);
+  }
+  const table = `schema.${names.pluralCamel}`;
+  const seedMethod = [
+    `    // @gen-module-todo: review ${names.singularLabel} fixture fields.`,
+    `    async ${method}(`,
+    "      userId: string,",
+    `      record: Omit<PgInsertValue<typeof ${table}>, "userId">,`,
+    "    ) {",
+    `      await seedRecord(${table}, { ...record, userId });`,
+    "    },",
+    anchor,
+  ].join(lineEnding(source));
+  return source.replace(anchor, seedMethod);
 }

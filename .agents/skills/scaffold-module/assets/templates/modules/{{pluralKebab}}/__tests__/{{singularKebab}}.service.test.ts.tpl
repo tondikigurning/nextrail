@@ -1,3 +1,4 @@
+// @gen-module-todo: cover the requested fields in service tests.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
@@ -30,7 +31,7 @@ import { {{singularCamel}}Service } from "../services/{{singularKebab}}.service"
 
 const owner = "01900000-0000-7000-8000-000000000011";
 const id = "01900000-0000-7000-8000-000000000012";
-const input = { title: "Example", description: "" };
+const input = { title: "Example", scaffoldDescription: "Details", scaffoldUrl: "https://example.test/source" };
 const row = { ...input, id, userId: owner, createdAt: new Date(), updatedAt: new Date() };
 const found = { ok: true, data: row };
 const missing = { ok: false, error: "NOT_FOUND" };

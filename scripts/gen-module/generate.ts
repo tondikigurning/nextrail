@@ -13,7 +13,12 @@ import {
 } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { moduleNames } from "./names";
-import { registerDashboardNav, registerSchema } from "./registrations";
+import {
+  e2eDatabasePath,
+  registerDashboardNav,
+  registerE2eDatabase,
+  registerSchema,
+} from "./registrations";
 
 const templatesPath = ".agents/skills/scaffold-module/assets/templates";
 const schemaPath = "lib/db/schema.ts";
@@ -64,11 +69,17 @@ function planModule(root: string, input: string) {
   const names = moduleNames(input);
   const modulePath = `modules/${names.pluralKebab}`;
   const routesPath = `app/dashboard/${names.pluralKebab}`;
+  const e2ePaths = new Set([
+    `e2e/${names.pluralKebab}.spec.ts`,
+    `e2e/pages/${names.pluralKebab}-page.ts`,
+    `e2e/factories/${names.singularKebab}.ts`,
+  ]);
   const conflicts = new Set([
     modulePath,
     `modules/${input}`,
     `modules/${names.singularKebab}`,
     routesPath,
+    ...e2ePaths,
   ]);
   for (const path of conflicts) {
     if (lstatSync(join(root, path), { throwIfNoEntry: false })) {
@@ -92,7 +103,8 @@ function planModule(root: string, input: string) {
     const path = render(template.slice(0, -".tpl".length));
     if (
       files.has(path) ||
-      ![modulePath, routesPath].some((dir) => path.startsWith(`${dir}/`))
+      (!e2ePaths.has(path) &&
+        ![modulePath, routesPath].some((dir) => path.startsWith(`${dir}/`)))
     ) {
       throw new Error(`Unexpected template output path: ${path}.`);
     }
@@ -104,10 +116,14 @@ function planModule(root: string, input: string) {
       ),
     );
   }
+  for (const path of e2ePaths) {
+    if (!files.has(path)) throw new Error(`Missing e2e template: ${path}.`);
+  }
 
   const registrations = [
     { path: schemaPath, update: registerSchema },
     { path: navPath, update: registerDashboardNav },
+    { path: e2eDatabasePath, update: registerE2eDatabase },
   ].flatMap(({ path, update }) => {
     const original = readFileSync(join(root, path), "utf8");
     const updated = update(original, names);
@@ -129,8 +145,16 @@ function applyPlan(
     }
     for (const [relativePath, content] of files) {
       const path = join(root, relativePath);
-      mkdirSync(dirname(path), { recursive: true });
-      writeFileSync(path, content, { flag: "wx" });
+      if (!relativePath.startsWith("e2e/")) {
+        mkdirSync(dirname(path), { recursive: true });
+      }
+      const file = openSync(path, "wx");
+      undo.push(() => unlinkSync(path));
+      try {
+        writeFileSync(file, content);
+      } finally {
+        closeSync(file);
+      }
     }
     for (const { path, original, updated } of registrations) {
       const absolutePath = join(root, path);

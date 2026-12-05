@@ -88,15 +88,18 @@ it("should pass typecheck, lint, and unit tests when a module is generated untou
     }
     const output = pnpm(copy, "gen:module", name);
     expect(output).toContain(`modules/${name}s/db/schema.ts`);
+    expect(output).toContain(`e2e/${name}s.spec.ts`);
     expect(output).toContain("pnpm db:generate");
     pnpm(copy, "typecheck");
     pnpm(copy, "lint");
     const tests = pnpm(copy, "test", "--reporter=verbose");
     expect(tests).toContain(`${name}.schema.test.ts`);
     expect(tests).toContain(`${name}.service.test.ts`);
+    const e2eTests = pnpm(copy, "e2e", "--list", `e2e/${name}s.spec.ts`);
+    expect(e2eTests).toContain("Total: 2 tests in 1 file");
   } finally {
     if (dirname(copy) !== tempRoot)
       throw new Error("Invalid smoke-test directory");
     rmSync(copy, { recursive: true, force: true });
   }
-}, 270_000);
+}, 330_000);

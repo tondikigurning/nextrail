@@ -1,6 +1,8 @@
+// @gen-module-todo: customize the detail and edit fields.
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/modules/auth/server";
+import { ExternalLink } from "@/components/shared/external-link";
 import { buttonVariants } from "@/components/ui/button";
 import { {{singularCamel}}IdSchema } from "../schemas/{{singularKebab}}-id.schema";
 import { {{singularCamel}}Service } from "../services/{{singularKebab}}.service";
@@ -19,7 +21,7 @@ export async function {{singularPascal}}Detail({ id, edit = false }: {{singularP
 
   const result = await {{singularCamel}}Service.get(session.user.id, id);
   if (!result.ok) notFound();
-  const { title, description } = result.data;
+  const { title, scaffoldDescription, scaffoldUrl } = result.data;
 
   return (
     <div className="space-y-6">
@@ -32,7 +34,7 @@ export async function {{singularPascal}}Detail({ id, edit = false }: {{singularP
       {edit ? (
         <>
           <h1 className="text-3xl font-semibold">Edit {{singularLabel}}</h1>
-          <{{singularPascal}}Form record={{ id, title, description }} />
+          <{{singularPascal}}Form record={{ id, title, scaffoldDescription, scaffoldUrl }} />
         </>
       ) : (
         <>
@@ -49,8 +51,13 @@ export async function {{singularPascal}}Detail({ id, edit = false }: {{singularP
             </div>
           </div>
           <p className="text-muted-foreground text-sm leading-7 whitespace-pre-wrap">
-            {description || "No description."}
+            {scaffoldDescription || "No description."}
           </p>
+          {scaffoldUrl && (
+            <ExternalLink href={scaffoldUrl} className="text-sm underline">
+              {scaffoldUrl}
+            </ExternalLink>
+          )}
         </>
       )}
     </div>

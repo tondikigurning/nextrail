@@ -1,5 +1,7 @@
 "use client";
 
+// @gen-module-todo: customize the form fields and labels.
+
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -27,7 +29,7 @@ export function {{singularPascal}}Form({ record }: {{singularPascal}}FormProps) 
     formState: { errors, isSubmitting },
   } = useForm<{{singularPascal}}Input>({
     resolver: zodResolver({{singularCamel}}Schema),
-    defaultValues: record ?? { title: "", description: "" },
+    defaultValues: record ?? { title: "", scaffoldDescription: "", scaffoldUrl: "" },
   });
 
   async function submit(values: {{singularPascal}}Input) {
@@ -62,14 +64,24 @@ export function {{singularPascal}}Form({ record }: {{singularPascal}}FormProps) 
         <p className="text-destructive text-sm">{errors.title?.message}</p>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="description">Description</Label>
+        <Label htmlFor="scaffoldDescription">Description</Label>
         <Textarea
-          id="description"
+          id="scaffoldDescription"
           rows={6}
-          {...register("description")}
-          aria-invalid={!!errors.description}
+          {...register("scaffoldDescription")}
+          aria-invalid={!!errors.scaffoldDescription}
         />
-        <p className="text-destructive text-sm">{errors.description?.message}</p>
+        <p className="text-destructive text-sm">{errors.scaffoldDescription?.message}</p>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="scaffoldUrl">Source URL</Label>
+        <Input
+          id="scaffoldUrl"
+          type="url"
+          {...register("scaffoldUrl")}
+          aria-invalid={!!errors.scaffoldUrl}
+        />
+        <p className="text-destructive text-sm">{errors.scaffoldUrl?.message}</p>
       </div>
       {error && <p role="alert" className="text-destructive text-sm">{error}</p>}
       <Button type="submit" disabled={!hydrated || isSubmitting}>
