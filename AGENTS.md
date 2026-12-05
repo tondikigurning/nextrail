@@ -1,46 +1,71 @@
 # AGENTS.md
 
-nextrail: agent-native Next.js fullstack starter. Read this first, then the docs.
-Target stack and scope: `docs/PRD.md`. Rules: `docs/CODE_STANDARD.md`.
+nextrail is an agent-native Next.js fullstack starter. Read this file first, then
+use the skills that match your task. See [PRD](docs/PRD.md) for scope and
+[Code Standard](docs/CODE_STANDARD.md) for repository conventions.
 
 ## Commands
-- `pnpm dev`        Start dev server
-- `pnpm build`      Production build
-- `pnpm lint`       ESLint
-- `pnpm typecheck`  TypeScript check
-- `pnpm test`       Unit tests (Vitest)
-- `pnpm test:integration` Integration tests against PostgreSQL
-- `pnpm e2e`        Playwright end-to-end tests
-- `pnpm verify`     lint + typecheck + test + check:env. Run before claiming done.
-- `pnpm check:env` Check `.env.example` against the environment schemas
-- `pnpm db:generate` Generate Drizzle migrations
-- `pnpm db:migrate` Apply Drizzle migrations
-- `pnpm db:seed` Run the seed script
-- `pnpm gen:module <name> [--dry-run]` Scaffold an owner-scoped CRUD module with schema, actions, UI, dashboard routes and navigation, and unit tests. Run `pnpm db:generate` after customizing the schema.
+
+- `pnpm dev` starts the development server.
+- `pnpm build` builds the production app.
+- `pnpm verify` runs lint, typecheck, unit tests, and the environment and skill checks.
+- `pnpm lint` runs ESLint.
+- `pnpm typecheck` generates Next.js types and runs TypeScript checks.
+- `pnpm test` runs Vitest unit tests.
+- `pnpm test:integration` runs integration tests against PostgreSQL.
+- `pnpm e2e` runs the Playwright end-to-end suite.
+- `pnpm check:env` checks `.env.example` against the environment schemas.
+- `pnpm check:skills` checks skill metadata and repository links.
+- `pnpm db:generate` generates Drizzle migrations.
+- `pnpm db:migrate` applies Drizzle migrations.
+- `pnpm db:seed` runs the seed script.
+- `pnpm gen:module <name> [--dry-run]` scaffolds an owner-scoped CRUD module.
+
+## Task-to-skill map
+
+| Task | Skill |
+| --- | --- |
+| Change application code, including data flow, caching, and component boundaries | [nextjs-best-practice](.agents/skills/nextjs-best-practice/SKILL.md) |
+| Add a domain module with its own table, actions, and UI | [scaffold-module](.agents/skills/scaffold-module/SKILL.md) |
+| Change or review schema, migrations, or seed data | [database-workflow](.agents/skills/database-workflow/SKILL.md) |
+| Build or change pages or UI components | [ui-conventions](.agents/skills/ui-conventions/SKILL.md) |
+| Explore the running app, maintain e2e specs, or capture browser evidence | [agentic-testing](.agents/skills/agentic-testing/SKILL.md) |
+| Review changes or prepare a pull request | [code-review](.agents/skills/code-review/SKILL.md) |
+| Audit auth, user input, caching, or performance-sensitive changes | [security-performance-audit](.agents/skills/security-performance-audit/SKILL.md) |
 
 ## Structure
-`app/` routing only · `modules/<domain>/` domain logic · `components/{ui,layout,shared}` ·
-`lib/` infrastructure · `e2e/` Playwright. Details: `docs/CODE_STANDARD.md` section 4.
+
+Keep routing in `app/`, domain logic in `modules/<domain>/`, shared UI in
+`components/{ui,layout,shared}/`, infrastructure in `lib/`, and Playwright
+specs, page objects, and factories in `e2e/`. Follow `modules/tasks` for
+module layering, ownership checks, UI, and tests.
 
 ## Hard rules
-1. Cross-module imports only through `modules/<domain>/index.ts` or `server.ts`; lint also restricts shared and database imports.
-2. Follow the Action, Service, Drizzle layering; services return `Result` (review convention).
-3. No default exports except Next.js required and config files, no `console.*`, and no direct `process.env` except `lib/env.ts` and config files (lint enforced).
-4. File size limits per file type are enforced by lint; split files instead of raising limits.
-5. Server Components by default; `"use client"` only on the smallest leaf (review convention).
-6. Code, comments, errors, and docs are in English (review convention).
-7. Validate environment variables in `lib/env.ts`; keep `.env.example` synchronized. Use `lib/logger.ts` for structured logging and never log secrets.
-8. Use `publicAction` or `authedAction` from `lib/safe-action.ts` for actions; services return `Result`.
 
-The two shared-to-module import exceptions are `lib/db/schema.ts` importing module database tables, and `lib/safe-action.ts` importing `modules/auth/server`.
-
-`modules/tasks` is the reference implementation for module layering, ownership checks, UI, and tests.
-The generated `components/ui/label.tsx` alone disables `jsx-a11y/label-has-associated-control`: it wraps Base UI's label and callers must associate labels with controls.
-
-E2E tests use page objects in `e2e/pages/` (no selectors in specs), factories and isolated test data. Name tests `should ... when ...` and keep them independent. Failure screenshots, videos, traces, and reports go in gitignored `artifacts/`.
+1. Import across modules only through the client-safe `index.ts` or server-only
+   `server.ts`. Keep shared code domain-agnostic. The two shared-to-module
+   exceptions are the table exports in `lib/db/schema.ts` and the
+   `modules/auth/server` import in `lib/safe-action.ts`.
+2. Keep actions thin and use `publicAction` or `authedAction`. Services enforce
+   ownership, return `Result` for expected failures, and use Drizzle.
+3. Use named exports except where Next.js or configuration files require a
+   default export. Use `lib/logger.ts` for structured logging. Never use
+   `console.*` or log secrets.
+4. Validate environment variables in `lib/env.ts` and synchronize `.env.example`.
+   Direct `process.env` access is limited to `lib/env.ts` and config files.
+5. Split files to stay within ESLint size limits. Write code, comments, errors,
+   and docs in English.
+6. Default to Server Components and use `"use client"` on the smallest interactive
+   leaf. Associate labels with their controls, including when using
+   `components/ui/label.tsx`.
+7. Keep e2e specs independent and use page objects for selectors and factories or
+   the test seed for data. Name them `should ... when ...`. Save screenshots,
+   video, traces, and reports in `artifacts/`.
 
 ## Definition of done
-`pnpm verify` passes and new behavior has tests. Update this file if commands or structure changed.
+
+`pnpm verify` passes, new behavior has tests, and the relevant skills are
+satisfied. Keep this file current when commands or structure change.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
