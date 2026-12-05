@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, Layers3, ShieldCheck, Sparkles } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { Suspense } from "react";
+import { Layers3, ShieldCheck, Sparkles } from "lucide-react";
+import { LandingLinks } from "@/modules/auth/server";
 const features = [
   {
     icon: Layers3,
@@ -25,12 +26,9 @@ export default function Home() {
         <Link href="/" className="font-semibold tracking-tight">
           nextrail
         </Link>
-        <nav className="flex items-center gap-4 text-sm">
-          <Link href="/sign-in">Sign in</Link>
-          <Link href="/sign-up" className={buttonVariants()}>
-            Get started
-          </Link>
-        </nav>
+        <Suspense fallback={null}>
+          <LandingLinks placement="header" />
+        </Suspense>
       </header>
       <section className="mx-auto max-w-6xl px-6 pt-20 pb-24 sm:pt-32">
         <p className="text-muted-foreground mb-5 text-sm font-medium">
@@ -43,17 +41,9 @@ export default function Home() {
           An agent-native fullstack starter with authentication, a clear
           architecture, and the essentials already connected.
         </p>
-        <div className="mt-8 flex gap-3">
-          <Link href="/sign-up" className={buttonVariants({ size: "lg" })}>
-            Get started <ArrowRight />
-          </Link>
-          <Link
-            href="/sign-in"
-            className={buttonVariants({ variant: "outline", size: "lg" })}
-          >
-            Sign in
-          </Link>
-        </div>
+        <Suspense fallback={null}>
+          <LandingLinks placement="cta" />
+        </Suspense>
       </section>
       <section className="mx-auto grid max-w-6xl gap-6 border-t px-6 py-12 sm:grid-cols-3">
         {features.map(({ icon: Icon, title, description }) => (

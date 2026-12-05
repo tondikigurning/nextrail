@@ -43,7 +43,7 @@ export function AuthForm({ mode, providers }: AuthFormProps) {
         setError(response.error.message ?? "Unable to sign in");
         return;
       }
-      router.push("/dashboard/tasks");
+      router.replace("/dashboard");
       router.refresh();
     } catch {
       setError("Unable to connect. Please try again.");
