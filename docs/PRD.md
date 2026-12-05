@@ -48,30 +48,30 @@ The following are intentionally **out of scope** for v1:
 
 ## 5. Target Users
 
-| User | Use |
-| --- | --- |
-| Maintainer | Personal starting point for startup projects, freelance projects, and side projects |
+| User                                           | Use                                                                                                              |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Maintainer                                     | Personal starting point for startup projects, freelance projects, and side projects                              |
 | Open-source developers (broad GitHub audience) | Anyone who wants a production-minded Next.js fullstack base, especially developers working with AI coding agents |
-| Agents | Claude Code, Codex, and other coding agents that read `AGENTS.md` and skills (agentskills.io-compatible format) |
+| Agents                                         | Claude Code, Codex, and other coding agents that read `AGENTS.md` and skills (agentskills.io-compatible format)  |
 
 ## 6. Tech Stack (fixed)
 
-| Concern | Choice |
-| --- | --- |
-| Framework | Next.js 16.4.5 (App Router), `cacheComponents` + React Compiler enabled |
-| Language | TypeScript (strict) |
-| Package manager | pnpm |
-| Database / ORM | PostgreSQL + Drizzle ORM (UUID v7 primary keys) |
-| Auth | Better Auth (self-hosted in the repo) |
-| Client-server | Server Actions + Route Handlers, via next-safe-action |
-| UI | shadcn/ui + Tailwind CSS |
-| Client state | Zustand |
-| Server state | TanStack Query |
-| Forms / validation | React Hook Form + Zod |
-| Testing | Vitest (unit, integration) + Playwright (e2e) |
-| Lint / format | ESLint + Prettier |
-| CI/CD / deploy | GitHub Actions, Docker, Vercel as primary target |
-| Dependency updates | Renovate or Dependabot, weekly; core deps pinned exactly |
+| Concern            | Choice                                                                  |
+| ------------------ | ----------------------------------------------------------------------- |
+| Framework          | Next.js 16.4.5 (App Router), `cacheComponents` + React Compiler enabled |
+| Language           | TypeScript (strict)                                                     |
+| Package manager    | pnpm                                                                    |
+| Database / ORM     | PostgreSQL + Drizzle ORM (UUID v7 primary keys)                         |
+| Auth               | Better Auth (self-hosted in the repo)                                   |
+| Client-server      | Server Actions + Route Handlers, via next-safe-action                   |
+| UI                 | shadcn/ui + Tailwind CSS                                                |
+| Client state       | Zustand                                                                 |
+| Server state       | TanStack Query                                                          |
+| Forms / validation | React Hook Form + Zod                                                   |
+| Testing            | Vitest (unit, integration) + Playwright (e2e)                           |
+| Lint / format      | ESLint + Prettier                                                       |
+| CI/CD / deploy     | GitHub Actions, Docker, Vercel as primary target                        |
+| Dependency updates | Renovate or Dependabot, weekly; core deps pinned exactly                |
 
 Details and rules: see `CODE_STANDARD.md`.
 
@@ -127,20 +127,20 @@ Details and rules: see `CODE_STANDARD.md`.
 
 ### 8.2 Core skills
 
-| Skill | Purpose |
-| --- | --- |
-| `nextjs-best-practice` | Enforces module structure, code standard, RSC vs client decisions, caching rules |
-| `scaffold-module` | Generates a new module end to end: Drizzle schema + migration, schema, service, actions, UI, tests |
-| `agentic-testing` | Explore the app, derive scenarios, run Playwright, collect evidence (screenshots/video) |
-| `database-workflow` | Drizzle schema changes, migration generation and review, seeding |
+| Skill                  | Purpose                                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `nextjs-best-practice` | Enforces module structure, code standard, RSC vs client decisions, caching rules                   |
+| `scaffold-module`      | Generates a new module end to end: Drizzle schema + migration, schema, service, actions, UI, tests |
+| `agentic-testing`      | Explore the app, derive scenarios, run Playwright, collect evidence (screenshots/video)            |
+| `database-workflow`    | Drizzle schema changes, migration generation and review, seeding                                   |
 
 ### 8.3 Additional skills
 
-| Skill | Purpose |
-| --- | --- |
-| `code-review` | Checklist the agent runs before opening a PR |
-| `ui-conventions` | shadcn/ui, Tailwind, accessibility conventions |
-| `security-performance-audit` | Security and performance review pass |
+| Skill                        | Purpose                                        |
+| ---------------------------- | ---------------------------------------------- |
+| `code-review`                | Checklist the agent runs before opening a PR   |
+| `ui-conventions`             | shadcn/ui, Tailwind, accessibility conventions |
+| `security-performance-audit` | Security and performance review pass           |
 
 ### 8.4 Principles for skills
 
@@ -150,17 +150,17 @@ Details and rules: see `CODE_STANDARD.md`.
 
 ## 9. Documentation Deliverables
 
-| File | Content |
-| --- | --- |
-| `README.md` | What it is, quick start, stack, scripts, how to use as a template |
-| `docs/PRD.md` | This document |
-| `docs/CODE_STANDARD.md` | Code standard (approved draft) |
-| `docs/ARCHITECTURE.md` | Structure, layering, data flow, diagrams |
-| `CONTRIBUTING.md` | How to contribute, PR expectations |
-| `LICENSE` | MIT |
-| `CODE_OF_CONDUCT.md`, `SECURITY.md` | Community and security reporting policies |
-| `.github/` | Issue templates, PR template, CI workflows |
-| `CHANGELOG.md` | Release notes per version |
+| File                                | Content                                                           |
+| ----------------------------------- | ----------------------------------------------------------------- |
+| `README.md`                         | What it is, quick start, stack, scripts, how to use as a template |
+| `docs/PRD.md`                       | This document                                                     |
+| `docs/CODE_STANDARD.md`             | Code standard (approved draft)                                    |
+| `docs/ARCHITECTURE.md`              | Structure, layering, data flow, diagrams                          |
+| `CONTRIBUTING.md`                   | How to contribute, PR expectations                                |
+| `LICENSE`                           | MIT                                                               |
+| `CODE_OF_CONDUCT.md`, `SECURITY.md` | Community and security reporting policies                         |
+| `.github/`                          | Issue templates, PR template, CI workflows                        |
+| `CHANGELOG.md`                      | Release notes per version                                         |
 
 All documentation and code is written in English.
 
@@ -191,25 +191,25 @@ To be usable by many people on GitHub, v1 ships with:
 
 ## 12. Milestones **[Proposed]**
 
-| Phase | Output |
-| --- | --- |
-| M1 | Repo skeleton: Next.js init, pinned deps, ESLint rules, `docs/` baseline |
-| M2 | Core infra: Drizzle + Postgres Docker, env validation, Better Auth, safe-action clients |
-| M3 | Example CRUD module + UI shell + landing and auth pages |
-| M4 | Testing setup (Vitest, Postgres integration, Playwright) + CI + Dockerfile |
-| M5 | Skills + `AGENTS.md`; validate by having an agent scaffold a new module |
-| M6 | Docs polish, README as landing page, live demo, community files, license, publish as template |
-| M7 (post-v1) | Upgrade path: CLI generator or update tool, optional add-ons based on community feedback |
+| Phase        | Output                                                                                        |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| M1           | Repo skeleton: Next.js init, pinned deps, ESLint rules, `docs/` baseline                      |
+| M2           | Core infra: Drizzle + Postgres Docker, env validation, Better Auth, safe-action clients       |
+| M3           | Example CRUD module + UI shell + landing and auth pages                                       |
+| M4           | Testing setup (Vitest, Postgres integration, Playwright) + CI + Dockerfile                    |
+| M5           | Skills + `AGENTS.md`; validate by having an agent scaffold a new module                       |
+| M6           | Docs polish, README as landing page, live demo, community files, license, publish as template |
+| M7 (post-v1) | Upgrade path: CLI generator or update tool, optional add-ons based on community feedback      |
 
 ## 13. Risks and Mitigations **[Proposed]**
 
-| Risk | Mitigation |
-| --- | --- |
-| Pinned versions go stale | Weekly Renovate/Dependabot PRs; CI gates upgrades |
-| Next.js 16 features (`cacheComponents`, React Compiler) change or have rough edges | Pin exact version; document known caveats in `ARCHITECTURE.md` |
-| Strict lint rules frustrate users | Clear error messages; rules documented with rationale in `CODE_STANDARD.md` |
-| Skills drift from code standard | Skills reference the standard; the agentic validation step in M5 is repeated on major changes |
-| Opinionated stack limits adoption | Accepted trade-off; clear positioning in README |
+| Risk                                                                               | Mitigation                                                                                    |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Pinned versions go stale                                                           | Weekly Renovate/Dependabot PRs; CI gates upgrades                                             |
+| Next.js 16 features (`cacheComponents`, React Compiler) change or have rough edges | Pin exact version; document known caveats in `ARCHITECTURE.md`                                |
+| Strict lint rules frustrate users                                                  | Clear error messages; rules documented with rationale in `CODE_STANDARD.md`                   |
+| Skills drift from code standard                                                    | Skills reference the standard; the agentic validation step in M5 is repeated on major changes |
+| Opinionated stack limits adoption                                                  | Accepted trade-off; clear positioning in README                                               |
 
 ## 14. Open Items
 

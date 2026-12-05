@@ -22,23 +22,23 @@ This document is the source of truth for how code is structured and written in t
 
 ## 3. Tech Stack and Version Policy
 
-| Concern | Choice |
-| --- | --- |
-| Framework | Next.js **16.4.5** (App Router) |
-| Package manager | pnpm |
-| Database / ORM | PostgreSQL + Drizzle ORM |
-| Auth | Better Auth (self-hosted in this repo) |
-| Client-server | Server Actions (mutations) + Route Handlers (GET / external) |
-| Action wrapper | next-safe-action |
-| UI | shadcn/ui + Tailwind CSS |
-| Client state | Zustand (UI state only) |
-| Server state | TanStack Query (interactive needs only) |
-| Forms / validation | React Hook Form + Zod |
-| Testing | Vitest (unit, integration) + Playwright (e2e) |
-| Lint / format | ESLint + Prettier |
-| Logging | pino (structured logging) |
-| Env validation | Zod (`lib/env.ts`) |
-| Deployment target | Vercel (Docker + GitHub Actions CI/CD also provided) |
+| Concern            | Choice                                                       |
+| ------------------ | ------------------------------------------------------------ |
+| Framework          | Next.js **16.4.5** (App Router)                              |
+| Package manager    | pnpm                                                         |
+| Database / ORM     | PostgreSQL + Drizzle ORM                                     |
+| Auth               | Better Auth (self-hosted in this repo)                       |
+| Client-server      | Server Actions (mutations) + Route Handlers (GET / external) |
+| Action wrapper     | next-safe-action                                             |
+| UI                 | shadcn/ui + Tailwind CSS                                     |
+| Client state       | Zustand (UI state only)                                      |
+| Server state       | TanStack Query (interactive needs only)                      |
+| Forms / validation | React Hook Form + Zod                                        |
+| Testing            | Vitest (unit, integration) + Playwright (e2e)                |
+| Lint / format      | ESLint + Prettier                                            |
+| Logging            | pino (structured logging)                                    |
+| Env validation     | Zod (`lib/env.ts`)                                           |
+| Deployment target  | Vercel (Docker + GitHub Actions CI/CD also provided)         |
 
 Version rules:
 
@@ -90,10 +90,10 @@ Rules:
 
 Each module exposes exactly two entry points:
 
-| File | Contains | Importable from |
-| --- | --- | --- |
-| `index.ts` | Client-safe exports: types, Zod schemas, client components, hooks | Anywhere |
-| `server.ts` | Server-only exports: services, actions, queries | Server code only |
+| File        | Contains                                                          | Importable from  |
+| ----------- | ----------------------------------------------------------------- | ---------------- |
+| `index.ts`  | Client-safe exports: types, Zod schemas, client components, hooks | Anywhere         |
+| `server.ts` | Server-only exports: services, actions, queries                   | Server code only |
 
 - `server.ts` starts with `import "server-only"`. **[enforced]**
 - Client code must never import `server.ts`. **[enforced]** (guaranteed by `server-only`)
@@ -138,8 +138,7 @@ export const createPostAction = authedAction
 
 ```ts
 type Result<T, E extends string = string> =
-  | { ok: true; data: T }
-  | { ok: false; error: E; message?: string };
+  { ok: true; data: T } | { ok: false; error: E; message?: string };
 ```
 
 ### 6.3 Schemas (Zod)
@@ -184,20 +183,20 @@ type Result<T, E extends string = string> =
 
 File size limits are enforced with ESLint `max-lines` (blank lines and comments excluded). The build and CI **fail** when a limit is exceeded. **[enforced]**
 
-| File type | Pattern | Max lines (proposed) |
-| --- | --- | --- |
-| Route page / layout | `app/**/page.tsx`, `layout.tsx` | 80 |
-| Route handler | `app/**/route.ts` | 80 |
-| Action | `*.action.ts` | 60 |
-| Service | `*.service.ts` | 250 |
-| Zod schema | `*.schema.ts` | 100 |
-| Drizzle table definition | `modules/*/db/*.ts` | 150 |
-| React component | `*.tsx` (non-route) | 200 |
-| Hook | `use-*.ts` | 120 |
-| Store (Zustand) | `*.store.ts` | 120 |
-| Util | `*.util.ts` | 150 |
-| Unit / integration test | `*.test.ts(x)` | 400 |
-| E2E spec | `e2e/**/*.spec.ts` | 300 |
+| File type                | Pattern                         | Max lines (proposed) |
+| ------------------------ | ------------------------------- | -------------------- |
+| Route page / layout      | `app/**/page.tsx`, `layout.tsx` | 80                   |
+| Route handler            | `app/**/route.ts`               | 80                   |
+| Action                   | `*.action.ts`                   | 60                   |
+| Service                  | `*.service.ts`                  | 250                  |
+| Zod schema               | `*.schema.ts`                   | 100                  |
+| Drizzle table definition | `modules/*/db/*.ts`             | 150                  |
+| React component          | `*.tsx` (non-route)             | 200                  |
+| Hook                     | `use-*.ts`                      | 120                  |
+| Store (Zustand)          | `*.store.ts`                    | 120                  |
+| Util                     | `*.util.ts`                     | 150                  |
+| Unit / integration test  | `*.test.ts(x)`                  | 400                  |
+| E2E spec                 | `e2e/**/*.spec.ts`              | 300                  |
 
 > The numbers above are **proposed** and must be confirmed. When a file hits its limit, split it; do not raise the limit.
 
@@ -211,11 +210,11 @@ File size limits are enforced with ESLint `max-lines` (blank lines and comments 
 
 ## 12. Testing
 
-| Level | Tool | Scope | Database |
-| --- | --- | --- | --- |
-| Unit | Vitest | Services, utils, schemas, hooks | DB is **mocked** |
-| Integration | Vitest | Services against real behavior | **Real PostgreSQL** (Docker / CI service container) |
-| E2E | Playwright | Critical user flows | Real stack |
+| Level       | Tool       | Scope                           | Database                                            |
+| ----------- | ---------- | ------------------------------- | --------------------------------------------------- |
+| Unit        | Vitest     | Services, utils, schemas, hooks | DB is **mocked**                                    |
+| Integration | Vitest     | Services against real behavior  | **Real PostgreSQL** (Docker / CI service container) |
+| E2E         | Playwright | Critical user flows             | Real stack                                          |
 
 - Every new service ships with unit tests; services with non-trivial queries also get an integration test.
 - Tests are colocated in `modules/<domain>/__tests__/`; e2e specs live in `e2e/`.
@@ -273,17 +272,17 @@ Still to be decided:
 
 ## 17. Enforcement Summary
 
-| Mechanism | What it enforces |
-| --- | --- |
-| TypeScript `strict` | Type safety |
-| ESLint `max-lines` | File size per file type |
-| ESLint `no-restricted-imports` / boundaries | Module boundaries, layering, public API only |
-| ESLint `import/no-default-export` | Named exports only |
-| ESLint `jsx-a11y` (error) | Accessibility |
-| ESLint `no-console`, `no-restricted-properties` | No `console.*`, no direct `process.env` |
-| `server-only` package | Server/client separation |
-| `lib/env.ts` (Zod) | Validated environment, fail fast |
-| CI env-sync check | `.env.example` matches `lib/env.ts` |
-| `.npmrc` `save-exact` | Pinned dependency versions |
-| Renovate / Dependabot | Weekly controlled updates |
-| CI (GitHub Actions) | Lint, typecheck, unit/integration, e2e, build |
+| Mechanism                                       | What it enforces                              |
+| ----------------------------------------------- | --------------------------------------------- |
+| TypeScript `strict`                             | Type safety                                   |
+| ESLint `max-lines`                              | File size per file type                       |
+| ESLint `no-restricted-imports` / boundaries     | Module boundaries, layering, public API only  |
+| ESLint `import/no-default-export`               | Named exports only                            |
+| ESLint `jsx-a11y` (error)                       | Accessibility                                 |
+| ESLint `no-console`, `no-restricted-properties` | No `console.*`, no direct `process.env`       |
+| `server-only` package                           | Server/client separation                      |
+| `lib/env.ts` (Zod)                              | Validated environment, fail fast              |
+| CI env-sync check                               | `.env.example` matches `lib/env.ts`           |
+| `.npmrc` `save-exact`                           | Pinned dependency versions                    |
+| Renovate / Dependabot                           | Weekly controlled updates                     |
+| CI (GitHub Actions)                             | Lint, typecheck, unit/integration, e2e, build |
