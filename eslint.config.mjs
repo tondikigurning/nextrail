@@ -56,6 +56,11 @@ export default defineConfig([
   { files: ["e2e/**/*.spec.ts"], rules: { "max-lines": limit(300) } },
   { files: ["**/*.test.{ts,tsx}"], rules: { "max-lines": limit(400) } },
   {
+    // The generated Label wraps Base UI's label; callers associate it with controls.
+    files: ["components/ui/label.tsx"],
+    rules: { "jsx-a11y/label-has-associated-control": "off" },
+  },
+  {
     files: ["components/**/*.{ts,tsx,js,jsx}", "lib/**/*.{ts,tsx,js,jsx}"],
     rules: {
       "no-restricted-imports": ["error", { patterns: ["@/modules/**"] }],

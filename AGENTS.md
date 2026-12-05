@@ -31,6 +31,9 @@ Target stack and scope: `docs/PRD.md`. Rules: `docs/CODE_STANDARD.md`.
 
 The two shared-to-module import exceptions are `lib/db/schema.ts` importing module database tables, and `lib/safe-action.ts` importing `modules/auth/server`.
 
+`modules/tasks` is the reference implementation for module layering, ownership checks, UI, and tests.
+The generated `components/ui/label.tsx` alone disables `jsx-a11y/label-has-associated-control`: it wraps Base UI's label and callers must associate labels with controls.
+
 ## Definition of done
 `pnpm verify` passes and new behavior has tests. Update this file if commands or structure changed.
 
