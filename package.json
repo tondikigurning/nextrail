@@ -9,8 +9,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "verify": "pnpm lint && pnpm typecheck && pnpm test",
-    "prepare": "husky"
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm check:env",
+    "prepare": "husky",
+    "check:env": "tsx scripts/check-env.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.29",
