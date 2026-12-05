@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit --passWithNoTests",
     "test:integration": "vitest run --project integration",
+    "e2e": "playwright test",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm check:env",
     "prepare": "husky",
     "check:env": "tsx scripts/check-env.ts",
@@ -43,6 +44,7 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "20.19.43",
     "@types/react": "19.3.3",
