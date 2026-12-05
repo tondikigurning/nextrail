@@ -8,6 +8,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useHydrated } from "@/components/shared/use-hydrated";
 import { authClient } from "../client";
 import { signInSchema } from "../schemas/sign-in.schema";
 import { signUpSchema, type SignUpInput } from "../schemas/sign-up.schema";
@@ -19,6 +20,7 @@ interface AuthFormProps {
 export function AuthForm({ mode, providers }: AuthFormProps) {
   const router = useRouter();
   const [error, setError] = useState("");
+  const hydrated = useHydrated();
   const signingUp = mode === "sign-up";
   const {
     register,
@@ -77,7 +79,15 @@ export function AuthForm({ mode, providers }: AuthFormProps) {
             : "Sign in to your workspace."}
         </p>
       </div>
-      <form onSubmit={handleSubmit(submit)} className="space-y-4">
+      <form
+        method="post"
+        data-hydrated={hydrated}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void handleSubmit(submit)(event);
+        }}
+        className="space-y-4"
+      >
         {signingUp && (
           <div className="space-y-2">
             <Label htmlFor="name">Name</Label>
@@ -117,7 +127,11 @@ export function AuthForm({ mode, providers }: AuthFormProps) {
             {error}
           </p>
         )}
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
+        <Button
+          type="submit"
+          className="w-full"
+          disabled={!hydrated || isSubmitting}
+        >
           {signingUp ? "Create account" : "Sign in"}
         </Button>
       </form>

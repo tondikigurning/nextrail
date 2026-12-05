@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useHydrated } from "@/components/shared/use-hydrated";
 import { createTaskAction } from "../actions/create-task.action";
 import { updateTaskAction } from "../actions/update-task.action";
 import { taskSchema, type TaskInput } from "../schemas/task.schema";
@@ -18,6 +19,7 @@ export function TaskForm({ task }: TaskFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [error, setError] = useState("");
+  const hydrated = useHydrated();
   const {
     register,
     handleSubmit,
@@ -44,7 +46,15 @@ export function TaskForm({ task }: TaskFormProps) {
     }
   }
   return (
-    <form onSubmit={handleSubmit(submit)} className="max-w-xl space-y-5">
+    <form
+      method="post"
+      data-hydrated={hydrated}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void handleSubmit(submit)(event);
+      }}
+      className="max-w-xl space-y-5"
+    >
       <div className="space-y-2">
         <Label htmlFor="title">Title</Label>
         <Input
@@ -71,7 +81,7 @@ export function TaskForm({ task }: TaskFormProps) {
           {error}
         </p>
       )}
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" disabled={!hydrated || isSubmitting}>
         {task ? "Save changes" : "Create task"}
       </Button>
     </form>
