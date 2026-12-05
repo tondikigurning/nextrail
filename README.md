@@ -12,6 +12,24 @@ To seed a demo account and two tasks, set `DEMO_SEED_EMAIL` and
 and does not change an existing account's password. If the email already
 belongs to an account, sign in with that account's existing credentials.
 
+## Testing
+
+`pnpm test` runs unit tests without a database. For integration and end-to-end
+tests, use a dedicated disposable PostgreSQL database, set `DATABASE_URL`,
+`BETTER_AUTH_URL`, and a `BETTER_AUTH_SECRET` of at least 32 characters, and
+run `pnpm db:migrate`. Tests create unique users and remove their own data.
+
+Run `pnpm test:integration` for the PostgreSQL service tests. Install Chromium
+with `pnpm exec playwright install chromium`, then run `pnpm e2e`. Playwright
+starts its own development server on port 3100 and sets its auth URL to match.
+To test the production server, run `pnpm build` and then
+`E2E_PRODUCTION=1 pnpm e2e` in Git Bash. Failure evidence and the HTML report
+are written to `artifacts/`.
+
+The production image can be built with `docker build -t nextrail .`. Supply
+`DATABASE_URL`, `BETTER_AUTH_URL`, and `BETTER_AUTH_SECRET` at container runtime;
+apply database migrations separately before starting the application.
+
 ## Getting Started
 
 First, run the development server:

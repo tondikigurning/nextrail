@@ -9,6 +9,8 @@ Target stack and scope: `docs/PRD.md`. Rules: `docs/CODE_STANDARD.md`.
 - `pnpm lint`       ESLint
 - `pnpm typecheck`  TypeScript check
 - `pnpm test`       Unit tests (Vitest)
+- `pnpm test:integration` Integration tests against PostgreSQL
+- `pnpm e2e`        Playwright end-to-end tests
 - `pnpm verify`     lint + typecheck + test + check:env. Run before claiming done.
 - `pnpm check:env` Check `.env.example` against the environment schemas
 - `pnpm db:generate` Generate Drizzle migrations
@@ -33,6 +35,8 @@ The two shared-to-module import exceptions are `lib/db/schema.ts` importing modu
 
 `modules/tasks` is the reference implementation for module layering, ownership checks, UI, and tests.
 The generated `components/ui/label.tsx` alone disables `jsx-a11y/label-has-associated-control`: it wraps Base UI's label and callers must associate labels with controls.
+
+E2E tests use page objects in `e2e/pages/` (no selectors in specs), factories and isolated test data. Name tests `should ... when ...` and keep them independent. Failure screenshots, videos, traces, and reports go in gitignored `artifacts/`.
 
 ## Definition of done
 `pnpm verify` passes and new behavior has tests. Update this file if commands or structure changed.
