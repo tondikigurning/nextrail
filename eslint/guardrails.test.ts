@@ -138,6 +138,36 @@ describe("repository lint guardrails", () => {
     ).toContain("jsx-a11y/alt-text");
   });
 
+  it.each(["z.url()", "z.string().url()"])(
+    "rejects %s in domain schemas",
+    async (schema) => {
+      expect(
+        await ruleIds(
+          `import { z } from 'zod'; export const schema = ${schema};`,
+          "modules/alpha/schemas/link.schema.ts",
+        ),
+      ).toContain("no-restricted-syntax");
+    },
+  );
+
+  it("allows the HTTP URL helper in domain schemas", async () => {
+    expect(
+      await ruleIds(
+        "import { httpUrlSchema } from '@/lib/utils/http-url.util'; export const schema = httpUrlSchema;",
+        "modules/alpha/schemas/link.schema.ts",
+      ),
+    ).toEqual([]);
+  });
+
+  it("allows generic URL validation in the environment schema", async () => {
+    expect(
+      await ruleIds(
+        "import { z } from 'zod'; export const schema = z.url();",
+        "lib/env.ts",
+      ),
+    ).toEqual([]);
+  });
+
   it("applies file-specific limits before generic component limits", async () => {
     const code = Array.from(
       { length: 81 },

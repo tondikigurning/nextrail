@@ -48,6 +48,20 @@ export default defineConfig([
   { files: ["**/*.action.ts"], rules: { "max-lines": limit(60) } },
   { files: ["**/*.service.ts"], rules: { "max-lines": limit(250) } },
   { files: ["**/*.schema.ts"], rules: { "max-lines": limit(100) } },
+  {
+    files: ["modules/*/schemas/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "CallExpression[callee.type='MemberExpression'][callee.property.name='url']",
+          message:
+            "Use httpUrlSchema from @/lib/utils/http-url.util for user-supplied URLs.",
+        },
+      ],
+    },
+  },
   { files: ["modules/*/db/*.ts"], rules: { "max-lines": limit(150) } },
   {
     files: ["**/use-*.ts", "**/*.store.ts"],

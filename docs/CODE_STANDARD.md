@@ -147,6 +147,7 @@ type Result<T, E extends string = string> =
 - One schema file per input shape, named `<name>.schema.ts`; infer the TypeScript type from the schema (`z.infer`).
 - The same schema is used for the form (React Hook Form resolver) and the action input. Never duplicate validation rules.
 - Schemas live in `schemas/` and are exported from `index.ts` (client-safe).
+- Validate user-entered URLs with `httpUrlSchema` from `@/lib/utils/http-url.util` in the schema shared by the form and server action. It accepts only absolute HTTP and HTTPS URLs and rejects other schemes such as `javascript:` and `data:`. **[convention]** Generic `.url()` calls are blocked in domain schemas. **[enforced]**
 
 ## 7. Reading Data
 
@@ -163,6 +164,7 @@ type Result<T, E extends string = string> =
 - Props are typed with an explicit `interface`/`type` named `<Component>Props`. **[convention]**
 - Styling: Tailwind utility classes. Compose conditional classes with `cn()`. Variants via `cva` where a component has more than one visual variant. **[convention]**
 - Accessibility: `eslint-plugin-jsx-a11y` at **error** level. **[enforced]**
+- Use only validated HTTP or HTTPS URLs as link destinations when the URL comes from user input. Render those links with `rel="noopener noreferrer"` and assert the rendered `href` and `rel` in feature tests. **[convention]**
 - Do not use `useMemo` / `useCallback` / `React.memo` for performance; the React Compiler handles it. Use them only when semantically required (stable identity for an external API) and add a comment. **[convention]**
 - Where components live: domain-specific in `modules/<domain>/components/`; primitives in `components/ui/`; layout in `components/layout/`; cross-domain composites in `components/shared/`.
 
