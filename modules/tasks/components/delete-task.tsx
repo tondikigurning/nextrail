@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/components/shared/use-hydrated";
 import { deleteTaskAction } from "../actions/delete-task.action";
 interface DeleteTaskProps {
   id: string;
@@ -10,6 +11,7 @@ interface DeleteTaskProps {
 export function DeleteTask({ id }: DeleteTaskProps) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const hydrated = useHydrated();
   const router = useRouter();
   const queryClient = useQueryClient();
   async function remove() {
@@ -33,7 +35,11 @@ export function DeleteTask({ id }: DeleteTaskProps) {
   }
   return (
     <div>
-      <Button variant="destructive" disabled={pending} onClick={remove}>
+      <Button
+        variant="destructive"
+        disabled={!hydrated || pending}
+        onClick={remove}
+      >
         Delete
       </Button>
       {error && (

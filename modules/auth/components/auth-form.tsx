@@ -144,6 +144,7 @@ export function AuthForm({ mode, providers }: AuthFormProps) {
             <Button
               variant="outline"
               className="w-full"
+              disabled={!hydrated}
               onClick={() => social("google")}
             >
               Google
@@ -153,6 +154,7 @@ export function AuthForm({ mode, providers }: AuthFormProps) {
             <Button
               variant="outline"
               className="w-full"
+              disabled={!hydrated}
               onClick={() => social("github")}
             >
               GitHub

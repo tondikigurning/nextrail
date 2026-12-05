@@ -47,7 +47,7 @@ test("should mark a task complete when a user toggles it", async ({
   await tasks.visit();
   await tasks.expectList();
   await tasks.toggle(task.title);
-  await tasks.visit();
+  await tasks.reload();
   await tasks.expectCompleted(task.title);
   await tasks.open(task.title);
   await tasks.expectDetails(task);

@@ -31,20 +31,21 @@ export class TasksPage {
     await this.page.getByRole("button", { name: "Save changes" }).click();
   }
   async toggle(title: string) {
-    await this.page
-      .getByRole("checkbox", { name: `Mark ${title} complete` })
-      .check();
-    await expect(
-      this.page.getByRole("checkbox", { name: `Mark ${title} incomplete` }),
-    ).toBeChecked();
-    await expect(
-      this.page.getByRole("checkbox", { name: `Mark ${title} incomplete` }),
-    ).toBeEnabled();
+    const checkbox = this.page.getByRole("checkbox", {
+      name: new RegExp(`^Mark ${title} (complete|incomplete)$`),
+    });
+    await expect(checkbox).toHaveAttribute("data-hydrated", "true");
+    await checkbox.check();
+    await expect(checkbox).toBeChecked();
+    await expect(checkbox).toBeEnabled();
   }
   async expectCompleted(title: string) {
     await expect(
       this.page.getByRole("checkbox", { name: `Mark ${title} incomplete` }),
     ).toBeChecked();
+  }
+  async reload() {
+    await this.page.reload();
   }
   async remove() {
     this.page.once("dialog", (dialog) => dialog.accept());
