@@ -1,5 +1,17 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Local database and demo seed
+
+Copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET` to a unique
+value of at least 32 characters. Start PostgreSQL with `docker compose up -d db`
+and apply migrations with `pnpm db:migrate`.
+
+To seed a demo account and two tasks, set `DEMO_SEED_EMAIL` and
+`DEMO_SEED_PASSWORD` (at least eight characters) in your environment or
+`.env`, then run `pnpm db:seed`. Running it again keeps existing task edits
+and does not change an existing account's password. If the email already
+belongs to an account, sign in with that account's existing credentials.
+
 ## Getting Started
 
 First, run the development server:

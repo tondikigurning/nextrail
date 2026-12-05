@@ -13,6 +13,8 @@ export const serverSchema = z
     GOOGLE_CLIENT_SECRET: optional,
     GITHUB_CLIENT_ID: optional,
     GITHUB_CLIENT_SECRET: optional,
+    DEMO_SEED_EMAIL: optional,
+    DEMO_SEED_PASSWORD: optional,
   })
   .superRefine((env, ctx) => {
     for (const [id, secret] of [
@@ -33,4 +35,12 @@ export function getServerEnv() {
 }
 export function getClientEnv() {
   return clientSchema.parse({});
+}
+export function getSeedCredentials() {
+  return z
+    .object({
+      DEMO_SEED_EMAIL: z.email(),
+      DEMO_SEED_PASSWORD: z.string().min(8).max(128),
+    })
+    .parse(process.env);
 }
