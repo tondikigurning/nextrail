@@ -69,7 +69,7 @@ Run `pnpm verify` before ending the turn and report the result in the final
 response. If it cannot run, state why and report verification as incomplete.
 Work is complete when `pnpm verify` passes, new behavior has tests, and the
 relevant skills are satisfied. Keep this file current when commands or structure
-change.
+change. Never bypass git hooks (`--no-verify`); fix the underlying failure instead.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
