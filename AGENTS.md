@@ -15,13 +15,13 @@ Target stack and scope: `docs/PRD.md`. Rules: `docs/CODE_STANDARD.md`.
 `app/` routing only · `modules/<domain>/` domain logic · `components/{ui,layout,shared}` ·
 `lib/` infrastructure · `e2e/` Playwright. Details: `docs/CODE_STANDARD.md` section 4.
 
-## Hard rules (enforced by lint)
-1. Cross-module imports only through `modules/<domain>/index.ts` or `server.ts`.
-2. Action → Service → Drizzle; services return `Result`.
-3. No default exports (except Next.js required files), no `console.*`, no direct `process.env`.
-4. File size limits per file type; split files instead of raising limits.
-5. Server Components by default; `"use client"` only on the smallest leaf.
-6. Code, comments, errors, and docs in English.
+## Hard rules
+1. Cross-module imports only through `modules/<domain>/index.ts` or `server.ts`; lint also restricts shared and database imports.
+2. Follow the Action, Service, Drizzle layering; services return `Result` (review convention).
+3. No default exports except Next.js required and config files, no `console.*`, and no direct `process.env` except `lib/env.ts` and config files (lint enforced).
+4. File size limits per file type are enforced by lint; split files instead of raising limits.
+5. Server Components by default; `"use client"` only on the smallest leaf (review convention).
+6. Code, comments, errors, and docs are in English (review convention).
 
 ## Definition of done
 `pnpm verify` passes and new behavior has tests. Update this file if commands or structure changed.
