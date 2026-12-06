@@ -45,34 +45,38 @@ This document defines how AI coding agents (Claude Code, Codex, and others) work
 
 Target: under about 120 lines. Content below is the intended draft.
 
-````markdown
+```markdown
 # AGENTS.md
 
 Agent-native Next.js fullstack starter. Read this first, then use the matching skill.
 
 ## Stack
+
 Next.js 16.4.5 (App Router) · TypeScript strict · pnpm · PostgreSQL + Drizzle ·
 Better Auth · next-safe-action · shadcn/ui + Tailwind · Zustand · TanStack Query ·
 React Hook Form + Zod · Vitest + Playwright.
 
 ## Commands
-- `pnpm dev`            Start dev server
-- `pnpm verify`         Lint + typecheck + unit tests. Run before claiming done.
-- `pnpm test`           Unit and integration tests
-- `pnpm e2e`            Playwright e2e tests
-- `pnpm db:generate`    Generate Drizzle migration
-- `pnpm db:migrate`     Apply migrations
-- `pnpm db:seed`        Seed data
-- `pnpm gen:module <name>`  Generate a new module skeleton
+
+- `pnpm dev` Start dev server
+- `pnpm verify` Lint + typecheck + unit tests. Run before claiming done.
+- `pnpm test` Unit and integration tests
+- `pnpm e2e` Playwright e2e tests
+- `pnpm db:generate` Generate Drizzle migration
+- `pnpm db:migrate` Apply migrations
+- `pnpm db:seed` Seed data
+- `pnpm gen:module <name>` Generate a new module skeleton
 
 ## Structure
-- `app/`          Routing only (thin). No business logic.
-- `modules/<domain>/`  actions → services → Drizzle; public API via `index.ts` (client-safe) and `server.ts` (server-only).
-- `components/`   `ui/`, `layout/`, `shared/` (no imports from `modules/`).
-- `lib/`          env, logger, safe-action, db, utils.
-- `e2e/`          Playwright specs, `pages/` (Page Objects), `factories/`.
+
+- `app/` Routing only (thin). No business logic.
+- `modules/<domain>/` actions → services → Drizzle; public API via `index.ts` (client-safe) and `server.ts` (server-only).
+- `components/` `ui/`, `layout/`, `shared/` (no imports from `modules/`).
+- `lib/` env, logger, safe-action, db, utils.
+- `e2e/` Playwright specs, `pages/` (Page Objects), `factories/`.
 
 ## Hard rules (enforced by lint/CI)
+
 1. Cross-module imports only through `modules/<domain>/index.ts` or `server.ts`.
 2. Action → Service → Drizzle. Actions are thin; services hold logic and return `Result`.
 3. No default exports (except Next.js required files). No `console.*`. No direct `process.env` (use `lib/env.ts`).
@@ -81,22 +85,25 @@ React Hook Form + Zod · Vitest + Playwright.
 6. Code, comments, errors, and docs are written in English.
 
 ## Which skill to use
-| Task | Skill |
-| --- | --- |
-| Any code change in the app (structure, style, RSC vs client, caching) | `nextjs-best-practice` |
-| Add a new feature or domain | `scaffold-module` |
-| Change schema, migrations, seed | `database-workflow` |
-| Build or change UI | `ui-conventions` |
-| Test a feature in the running app, write e2e | `agentic-testing` |
-| Before opening a PR | `code-review` |
-| Auth, input handling, caching, or performance-sensitive work | `security-performance-audit` |
+
+| Task                                                                  | Skill                        |
+| --------------------------------------------------------------------- | ---------------------------- |
+| Any code change in the app (structure, style, RSC vs client, caching) | `nextjs-best-practice`       |
+| Add a new feature or domain                                           | `scaffold-module`            |
+| Change schema, migrations, seed                                       | `database-workflow`          |
+| Build or change UI                                                    | `ui-conventions`             |
+| Test a feature in the running app, write e2e                          | `agentic-testing`            |
+| Before opening a PR                                                   | `code-review`                |
+| Auth, input handling, caching, or performance-sensitive work          | `security-performance-audit` |
 
 ## Definition of done
+
 `pnpm verify` passes, new behavior has tests, and the relevant skill checklist is satisfied.
 
 ## More detail
+
 `docs/CODE_STANDARD.md` · `docs/ARCHITECTURE.md` · `docs/PRD.md`
-````
+```
 
 ## 4. Skills
 
@@ -174,13 +181,13 @@ Each skill has a `description` written so the agent can match it to a task, a sh
 
 ## 5. Verification Setup
 
-| Mechanism | Purpose |
-| --- | --- |
-| `pnpm verify` | Lint + typecheck + unit tests. Skills require it before declaring done. |
-| Pre-commit hook (lint-staged + typecheck) **[Proposed: Husky]** | Catches violations locally even when an agent forgets `verify` |
-| CI (GitHub Actions) | Final safety net: lint, typecheck, unit + integration, e2e, build |
-| `pnpm gen:module` | Deterministic scaffolding that already satisfies the standard |
-| `check:env` script | Confirms `.env.example` matches `lib/env.ts` |
+| Mechanism                                                       | Purpose                                                                 |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `pnpm verify`                                                   | Lint + typecheck + unit tests. Skills require it before declaring done. |
+| Pre-commit hook (lint-staged + typecheck) **[Proposed: Husky]** | Catches violations locally even when an agent forgets `verify`          |
+| CI (GitHub Actions)                                             | Final safety net: lint, typecheck, unit + integration, e2e, build       |
+| `pnpm gen:module`                                               | Deterministic scaffolding that already satisfies the standard           |
+| `check:env` script                                              | Confirms `.env.example` matches `lib/env.ts`                            |
 
 ## 6. Validation Plan
 

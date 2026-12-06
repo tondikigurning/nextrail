@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 
 // Review each changed reference and update its template or document the intended
 // divergence before running pnpm test scripts/gen-module-drift.test.ts --update.
-// The generic scaffold omits task completion, interactive polling, and DB-backed tests.
+// The generic scaffold omits task completion, interactive polling, and service integration tests.
 const referencePaths = [
   "app/dashboard/tasks/[id]/edit/page.tsx",
   "app/dashboard/tasks/[id]/page.tsx",

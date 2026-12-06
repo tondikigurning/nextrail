@@ -13,6 +13,8 @@
 # testing
 /coverage
 /artifacts/
+.playwright-cli/
+/.agents/skills/playwright-cli/
 
 # next.js
 /.next/
