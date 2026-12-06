@@ -6,7 +6,7 @@ discrimination, threats, and sharing private information without permission
 are unacceptable in project spaces.
 
 Report conduct concerns privately by
-[emailing the maintainer](mailto:tondiki.gurning@hyperscal.com).
+[opening a private security advisory](../../security/advisories/new), or by contacting the maintainer through their GitHub profile.
 Include the relevant context and any links. The maintainer will handle
 reports discreetly and may remove comments or restrict participation when
 needed.
