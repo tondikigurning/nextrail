@@ -1,19 +1,12 @@
 import { spawnSync } from "node:child_process";
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  rmSync,
-  symlinkSync,
-} from "node:fs";
+import { existsSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { expect, it } from "vitest";
+import { copySmokeRepo } from "./gen-module/copy-smoke-repo";
 
 const root = process.cwd();
 const windows = process.platform === "win32";
-const smokeTest = "scripts/gen-module.smoke.test.ts";
 
 function run(command: string, args: string[], cwd: string) {
   const child = spawnSync(command, args, {
@@ -53,23 +46,7 @@ it("should pass typecheck, lint, and unit tests when a module is generated untou
       ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
       root,
     );
-    for (const path of new Set(paths.split("\0"))) {
-      // Omit this test from the copy so its unit suite cannot recurse.
-      if (!path || path === smokeTest || !existsSync(join(root, path)))
-        continue;
-      if (
-        path
-          .split("/")
-          .some(
-            (part) => /^\.env(?:\.|$)/.test(part) && part !== ".env.example",
-          )
-      ) {
-        continue;
-      }
-      const destination = join(copy, path);
-      mkdirSync(dirname(destination), { recursive: true });
-      copyFileSync(join(root, path), destination);
-    }
+    copySmokeRepo(root, copy, paths.split("\0"));
     symlinkSync(
       join(root, "node_modules"),
       join(copy, "node_modules"),
