@@ -8,7 +8,7 @@ use the skills that match your task. See [PRD](docs/PRD.md) for scope and
 
 - `pnpm dev` starts the development server.
 - `pnpm build` builds the production app.
-- `pnpm verify` runs the module check, lint, typecheck, unit tests, and the environment and skill checks.
+- `pnpm verify` runs the module check, lint, typecheck, unit tests, and the environment, skill, and documentation checks.
 - `pnpm lint` runs ESLint.
 - `pnpm typecheck` generates Next.js types and runs TypeScript checks.
 - `pnpm test` runs Vitest unit tests.
@@ -17,6 +17,7 @@ use the skills that match your task. See [PRD](docs/PRD.md) for scope and
 - `pnpm check:env` checks `.env.example` against the environment schemas.
 - `pnpm check:skills` checks skill metadata and repository links.
 - `pnpm check:modules` checks scaffold markers, placeholder fields, and required dashboard module tests.
+- `pnpm check:docs` checks documented pnpm commands against `package.json`.
 - `pnpm db:generate` generates Drizzle migrations.
 - `pnpm db:migrate` applies Drizzle migrations.
 - `pnpm db:seed` runs the seed script.

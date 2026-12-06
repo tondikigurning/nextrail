@@ -53,6 +53,7 @@ jobs:
       - run: pnpm check:modules
       - run: pnpm test
       - run: pnpm check:env
+      - run: pnpm check:docs
 
   integration:
     name: integration
