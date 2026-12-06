@@ -1,11 +1,14 @@
 "use client";
 import Link from "next/link";
-import { Menu, Moon, Sun, ListTodo } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Folder, Menu, Moon, Sun, ListTodo } from "lucide-react";
 import { useTheme } from "next-themes";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useHydrated } from "@/components/shared/use-hydrated";
+import { cn } from "@/lib/utils/cn.util";
+import { dashboardNav } from "./dashboard-nav";
 import { useSidebarStore } from "./sidebar.store";
 interface DashboardShellProps {
   children: ReactNode;
@@ -19,17 +22,29 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const { theme, setTheme } = useTheme();
   const hydrated = useHydrated();
+  const pathname = usePathname();
   const open = useSidebarStore((state) => state.open);
   const setOpen = useSidebarStore((state) => state.setOpen);
   const nav = (
     <nav className="space-y-1 p-4">
-      <Link
-        href="/dashboard/tasks"
-        onClick={() => setOpen(false)}
-        className="bg-sidebar-accent flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium"
-      >
-        <ListTodo className="size-4" /> Tasks
-      </Link>
+      {dashboardNav.map(({ href, label }) => {
+        const Icon = href === "/dashboard/tasks" ? ListTodo : Folder;
+        const active = pathname === href || pathname.startsWith(`${href}/`);
+        return (
+          <Link
+            key={href}
+            href={href}
+            onClick={() => setOpen(false)}
+            aria-current={pathname === href ? "page" : undefined}
+            className={cn(
+              "hover:bg-sidebar-accent flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium",
+              active && "bg-sidebar-accent",
+            )}
+          >
+            <Icon className="size-4" aria-hidden="true" /> {label}
+          </Link>
+        );
+      })}
     </nav>
   );
   return (

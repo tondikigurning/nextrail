@@ -16,6 +16,7 @@ Target stack and scope: `docs/PRD.md`. Rules: `docs/CODE_STANDARD.md`.
 - `pnpm db:generate` Generate Drizzle migrations
 - `pnpm db:migrate` Apply Drizzle migrations
 - `pnpm db:seed` Run the seed script
+- `pnpm gen:module <name> [--dry-run]` Scaffold an owner-scoped CRUD module with schema, actions, UI, dashboard routes and navigation, and unit tests. Run `pnpm db:generate` after customizing the schema.
 
 ## Structure
 `app/` routing only · `modules/<domain>/` domain logic · `components/{ui,layout,shared}` ·
