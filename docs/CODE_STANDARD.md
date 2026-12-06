@@ -1,8 +1,8 @@
 # Code Standard
 
-This document is the source of truth for how code is structured and written in this repository. Humans and AI agents must follow it. Rules marked **[enforced]** are checked by tooling (ESLint, TypeScript, CI) and fail the build when violated. Rules marked **[convention]** are checked in code review and by the agent skills in `.agents/skills/`.
-
-> Status: draft v0.2. Remaining undecided items are listed in [Open Items](#16-open-items).
+This is the code standard for contributors and coding agents. Rules marked
+**[enforced]** have a tooling check. Rules marked **[convention]** are reviewed
+by contributors and covered by the relevant agent skills.
 
 ---
 
@@ -38,12 +38,12 @@ This document is the source of truth for how code is structured and written in t
 | Lint / format      | ESLint + Prettier                                            |
 | Logging            | pino (structured logging)                                    |
 | Env validation     | Zod (`lib/env.ts`)                                           |
-| Deployment target  | Vercel (Docker + GitHub Actions CI/CD also provided)         |
+| Production build   | Next.js standalone, Docker                                   |
 
 Version rules:
 
-- Core dependencies are **pinned to exact versions** (no `^` or `~`). **[enforced]** via `.npmrc` (`save-exact=true`).
-- Renovate or Dependabot opens update PRs **weekly**. Upgrades happen only through those PRs, never ad hoc.
+- Keep dependency versions exact and commit lockfile changes with manifest changes.
+  `.npmrc` sets `save-exact=true` for new dependencies. CI installs from the frozen lockfile.
 - Next.js runs with `cacheComponents` enabled (`use cache` + Partial Prerendering) and the **React Compiler** enabled.
 
 ## 4. Project Structure
@@ -84,7 +84,7 @@ Rules:
 - `app/` files contain no business logic. They compose components and call module public APIs. **[convention]**
 - A module never imports another module's internals. Cross-module imports go **only** through `modules/<domain>/index.ts` or `modules/<domain>/server.ts`. **[enforced]** (ESLint `no-restricted-imports` / boundaries rule)
 - `components/` (top level) must not import from `modules/`. Shared UI stays domain-agnostic. **[enforced]**
-- `lib/` must not import from `modules/`. **[enforced]**
+- Keep `lib/` domain-agnostic. Its two shared import exceptions serve the database schema index and the authenticated action client. See [Lint exceptions](#16-lint-exceptions). **[enforced]**
 
 ## 5. Module Public API
 
@@ -109,8 +109,8 @@ Action  →  Service  →  Drizzle (db)
 
 - **Action**: thin. Authentication check, input validation, calls one service, returns the result. No business rules, no direct DB access.
 - **Service**: all business logic, authorization (ownership/permission checks), and database access through Drizzle.
-- **Drizzle**: only services (and read queries called from Server Components via `server.ts`) touch the `db` client.
-- Actions never call Drizzle directly. Components never call services directly except Server Components that read data through `server.ts`. **[enforced]** where possible via import restrictions.
+- **Drizzle**: services and server-side queries in the module data layer use the `db` client. Auth and database tooling also use it for infrastructure work.
+- Module actions cannot import Drizzle or database internals. **[enforced]** Read data from Server Components through the module's server public API. **[convention]**
 
 ### 6.1 Actions
 
@@ -144,9 +144,13 @@ type Result<T, E extends string = string> =
 ### 6.3 Schemas (Zod)
 
 - One schema file per input shape, named `<name>.schema.ts`; infer the TypeScript type from the schema (`z.infer`).
-- The same schema is used for the form (React Hook Form resolver) and the action input. Never duplicate validation rules.
-- Schemas live in `schemas/` and are exported from `index.ts` (client-safe).
-- Validate user-entered URLs with `httpUrlSchema` from `@/lib/utils/http-url.util` in the schema shared by the form and server action. It accepts only absolute HTTP and HTTPS URLs and rejects other schemes such as `javascript:` and `data:`. **[convention]** Generic `.url()` calls are blocked in domain schemas. **[enforced]**
+- Reuse the same field validation in the React Hook Form resolver and the action input schema. Derive action-specific shapes when an action needs additional fields such as an ID.
+- Keep schemas in `schemas/` and expose client-safe schemas through `index.ts` as needed.
+- Validate user-entered URLs with `httpUrlSchema` from `@/lib/utils/http-url.util`
+  in the schema shared by the form and action. The helper accepts absolute HTTP
+  and HTTPS URLs. **[convention]** ESLint blocks `.url()` calls in domain schema
+  files. The environment schema can still validate infrastructure URLs with Zod's
+  generic URL schema. **[enforced]**
 
 ## 7. Reading Data
 
@@ -163,7 +167,18 @@ type Result<T, E extends string = string> =
 - Props are typed with an explicit `interface`/`type` named `<Component>Props`. **[convention]**
 - Styling: Tailwind utility classes. Compose conditional classes with `cn()`. Variants via `cva` where a component has more than one visual variant. **[convention]**
 - Accessibility: `eslint-plugin-jsx-a11y` at **error** level. **[enforced]**
-- Use only validated HTTP or HTTPS URLs as link destinations when the URL comes from user input. Render those links with `rel="noopener noreferrer"` and assert the rendered `href` and `rel` in feature tests. **[convention]**
+- Render dynamic external destinations with `ExternalLink` from
+  `@/components/shared/external-link` and internal routes with `next/link`.
+  `ExternalLink` validates the destination again at render time, renders
+  nothing for an invalid URL, and sets `rel="noopener noreferrer"`. Test
+  rejected schemes and assert the valid link's `href` and `rel`. **[convention]**
+  ESLint rejects dynamic `href` expressions and spread props on raw anchors in
+  `app/` and `modules/`. Literal destinations are allowed. **[enforced]**
+- For forms handled by React Hook Form, set `method="post"`, prevent the native
+  submission in `onSubmit`, and disable the submit control until `useHydrated()`
+  is true and while the form is submitting. Gate other controls that depend on
+  client handlers until hydration too. Auth and task forms expose
+  `data-hydrated` for browser assertions. **[convention]**
 - Do not use `useMemo` / `useCallback` / `React.memo` for performance; the React Compiler handles it. Use them only when semantically required (stable identity for an external API) and add a comment. **[convention]**
 - Where components live: domain-specific in `modules/<domain>/components/`; primitives in `components/ui/`; layout in `components/layout/`; cross-domain composites in `components/shared/`.
 
@@ -171,7 +186,8 @@ type Result<T, E extends string = string> =
 
 - Primary keys default to **UUID v7** (time-ordered). **[convention]**
 - Table definitions live in `modules/<domain>/db/`; the central schema index in `lib/db/schema.ts` re-exports them for Drizzle Kit.
-- All schema changes go through generated migrations (`drizzle-kit generate` → `migrate`). Never edit the database by hand or edit an already-applied migration. **[convention]**
+- Generate and review migrations with `pnpm db:generate` and apply them with
+  `pnpm db:migrate`. Correct applied migrations with a new migration. **[convention]**
 - **Naming:** tables are **plural** `snake_case` (`posts`, `user_sessions`). Columns are `snake_case` in the database (Drizzle `casing: "snake_case"`) and `camelCase` in TypeScript. **[convention]**
 - **Timestamps:** every table has `createdAt` and `updatedAt` (timestamptz, `updatedAt` refreshed on update). **[convention]**
 - **Deletes:** hard delete by default. Add `deletedAt` (soft delete) only when a domain needs it, and document why in the table file. **[convention]**
@@ -181,24 +197,25 @@ type Result<T, E extends string = string> =
 
 ## 10. File Types and Size Limits
 
-File size limits are enforced with ESLint `max-lines` (blank lines and comments excluded). The build and CI **fail** when a limit is exceeded. **[enforced]**
+ESLint `max-lines` excludes blank lines and comments. Lint and the CI lint job
+fail when a file exceeds its limit. **[enforced]**
 
-| File type                | Pattern                         | Max lines (proposed) |
-| ------------------------ | ------------------------------- | -------------------- |
-| Route page / layout      | `app/**/page.tsx`, `layout.tsx` | 80                   |
-| Route handler            | `app/**/route.ts`               | 80                   |
-| Action                   | `*.action.ts`                   | 60                   |
-| Service                  | `*.service.ts`                  | 250                  |
-| Zod schema               | `*.schema.ts`                   | 100                  |
-| Drizzle table definition | `modules/*/db/*.ts`             | 150                  |
-| React component          | `*.tsx` (non-route)             | 200                  |
-| Hook                     | `use-*.ts`                      | 120                  |
-| Store (Zustand)          | `*.store.ts`                    | 120                  |
-| Util                     | `*.util.ts`                     | 150                  |
-| Unit / integration test  | `*.test.ts(x)`                  | 400                  |
-| E2E spec                 | `e2e/**/*.spec.ts`              | 300                  |
+| File type                | Pattern                    | Max lines |
+| ------------------------ | -------------------------- | --------- |
+| Route page / layout      | `app/**/{page,layout}.tsx` | 80        |
+| Route handler            | `app/**/route.ts`          | 80        |
+| Action                   | `*.action.ts`              | 60        |
+| Service                  | `*.service.ts`             | 250       |
+| Zod schema               | `*.schema.ts`              | 100       |
+| Drizzle table definition | `modules/*/db/*.ts`        | 150       |
+| React component          | `*.tsx` (non-route)        | 200       |
+| Hook                     | `use-*.ts`                 | 120       |
+| Store (Zustand)          | `*.store.ts`               | 120       |
+| Util                     | `*.util.ts`                | 150       |
+| Unit / integration test  | `*.test.ts(x)`             | 400       |
+| E2E spec                 | `e2e/**/*.spec.ts`         | 300       |
 
-> The numbers above are **proposed** and must be confirmed. When a file hits its limit, split it; do not raise the limit.
+Split files to stay within the configured limits.
 
 ## 11. Naming
 
@@ -217,27 +234,29 @@ File size limits are enforced with ESLint `max-lines` (blank lines and comments 
 | E2E         | Playwright | Critical user flows             | Real stack                                          |
 
 - Every new service ships with unit tests; services with non-trivial queries also get an integration test.
-- Tests are colocated in `modules/<domain>/__tests__/`; e2e specs live in `e2e/`.
+- Domain unit and integration tests live in `modules/<domain>/__tests__/`.
+  Shared components and utilities can colocate their tests. E2E specs live in `e2e/`.
 - **E2E conventions:**
   - Page Object Model: page objects live in `e2e/pages/`; specs never use raw selectors directly.
-  - One spec file per main user flow (for example auth, create task, edit task).
-  - Test data comes from factories in `e2e/factories/` and a dedicated test seed, never from manual or shared state.
+  - Group related flows in a domain spec, such as `e2e/tasks.spec.ts`.
+  - Use factories in `e2e/factories/` and the browser test database helpers to create isolated test data.
   - Test names are descriptive: `should <expected behavior> when <condition>`.
   - Every test is **independent**: it creates its own data and does not depend on test order.
-- Agentic testing (explore → scenarios → run Playwright → screenshot/video evidence) is described in the agentic-testing skill.
+- Follow the [agentic-testing skill](../.agents/skills/agentic-testing/SKILL.md)
+  for browser exploration, scenarios, and evidence in `artifacts/`.
 
 ## 13. Hooks, Stores, and Utils
 
 ### 13.1 Hooks
 
 - Create a hook only for **reusable client logic** (used by at least two components) or logic complex enough to deserve isolation. Do not extract a hook for trivial single-use state. **[convention]**
-- Files are `use-*.ts`, exporting a function named `useXxx`. **[enforced]** (naming/lint rule)
+- Files are `use-*.ts` and export a function named `useXxx`. **[convention]**
 - Hooks do **not** fetch data directly. Client data fetching goes through TanStack Query. **[convention]**
 - Domain hooks live in `modules/<domain>/hooks/`; truly shared hooks live in `components/shared/` or `lib/`.
 
 ### 13.2 Stores (Zustand)
 
-- Zustand holds **UI / client-global state only** (for example sidebar state, theme, multi-step wizard progress). **[convention]**
+- Zustand holds **UI / client-global state only**. The sidebar state is the reference. **[convention]**
 - A store **must not** hold server data. Server data lives in the database, Server Components, or TanStack Query cache. **[convention]**
 - One store per concern, in `*.store.ts` files. **[convention]**
 
@@ -250,7 +269,8 @@ File size limits are enforced with ESLint `max-lines` (blank lines and comments 
 ## 14. Error Handling and Logging
 
 - **Business errors** (not found, forbidden, conflict, rule violations) are returned as a typed `Result` error code from the service. Never thrown. **[convention]**
-- **Unexpected errors** are caught by the next-safe-action client, logged with the structured logger (**pino**, from `lib/logger.ts`), and returned to the client as a **generic message** (no internals leaked). **[convention]**
+- The next-safe-action client logs unexpected action errors with
+  `lib/logger.ts` and returns a generic message to the client. **[convention]**
 - Use `error.tsx` boundaries for rendering failures; `not-found.tsx` for missing resources.
 - Never log secrets, tokens, passwords, or full request bodies. Log with structured fields (for example `logger.error({ err, userId, action }, "message")`). **[convention]**
 - `console.*` is not allowed in application code. **[enforced]** (ESLint `no-console`)
@@ -258,31 +278,43 @@ File size limits are enforced with ESLint `max-lines` (blank lines and comments 
 ## 15. Environment Variables
 
 - All environment variables are declared and validated in **`lib/env.ts`** with Zod, using separate **server** and **client** schemas. The app fails fast at startup with clear messages when a variable is missing or invalid. **[enforced]**
-- Direct `process.env` access outside `lib/env.ts` (and config files that run before the app) is forbidden. **[enforced]** (ESLint `no-restricted-properties`)
-- `.env.example` must always list every variable in `lib/env.ts`. **[enforced]** in CI (check script)
+- Read app environment variables through `lib/env.ts`. ESLint allows direct
+  `process.env` access there and in config files. **[enforced]**
+- Keep `.env.example` in sync with the environment schemas. **[enforced]**
+  by `pnpm check:env` locally and in CI.
 - Client-exposed variables use the `NEXT_PUBLIC_` prefix and are declared only in the client schema.
 
-## 16. Open Items
+## 16. Lint exceptions
 
-Still to be decided:
-
-- [ ] Confirm the proposed max-line numbers in section 10
-- [ ] Commit and PR conventions (the git workflow skill was intentionally not included)
-- [ ] Rate limiting and security headers baseline (candidate for the security audit skill)
+| Scope                 | Allowed use                                                                                                                                                          |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared module imports | `lib/db/schema.ts` imports and re-exports module database files. `lib/safe-action.ts` imports the public auth server API. The boundary rule still checks both files. |
+| Base UI label wrapper | `components/ui/label.tsx` disables `jsx-a11y/label-has-associated-control` because it wraps Base UI's label. Callers pair labels and controls.                       |
+| Default exports       | Next.js entry files covered by the lint config and `*.config.*` files may use default exports.                                                                       |
+| Environment access    | `lib/env.ts` and `*.config.*` files may read `process.env` directly.                                                                                                 |
 
 ## 17. Enforcement Summary
 
-| Mechanism                                       | What it enforces                              |
-| ----------------------------------------------- | --------------------------------------------- |
-| TypeScript `strict`                             | Type safety                                   |
-| ESLint `max-lines`                              | File size per file type                       |
-| ESLint `no-restricted-imports` / boundaries     | Module boundaries, layering, public API only  |
-| ESLint `import/no-default-export`               | Named exports only                            |
-| ESLint `jsx-a11y` (error)                       | Accessibility                                 |
-| ESLint `no-console`, `no-restricted-properties` | No `console.*`, no direct `process.env`       |
-| `server-only` package                           | Server/client separation                      |
-| `lib/env.ts` (Zod)                              | Validated environment, fail fast              |
-| CI env-sync check                               | `.env.example` matches `lib/env.ts`           |
-| `.npmrc` `save-exact`                           | Pinned dependency versions                    |
-| Renovate / Dependabot                           | Weekly controlled updates                     |
-| CI (GitHub Actions)                             | Lint, typecheck, unit/integration, e2e, build |
+| Mechanism                                             | What it enforces                                                                            |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| TypeScript `strict`                                   | Type safety                                                                                 |
+| ESLint `max-lines`                                    | File size per file type                                                                     |
+| ESLint `no-restricted-imports` and `local/boundaries` | Public API imports, shared boundaries, server entry marker, and direct action-to-DB imports |
+| ESLint `import/no-default-export`                     | Named exports outside configured exceptions                                                 |
+| ESLint `jsx-a11y` (error)                             | Accessibility                                                                               |
+| ESLint `no-console`, `no-restricted-properties`       | No `console.*`, no direct `process.env`                                                     |
+| ESLint `no-restricted-syntax`                         | Domain URL schema and raw-anchor guards                                                     |
+| `server-only` package                                 | Server/client separation                                                                    |
+| `lib/env.ts` (Zod)                                    | Validated environment, fail fast                                                            |
+| `pnpm check:env`                                      | `.env.example` matches the declared environment keys                                        |
+| `pnpm check:modules`                                  | No unfinished scaffold markers or reserved fields, and required dashboard test files exist  |
+| `pnpm check:skills`                                   | Skill metadata, local links, and Markdown heading references                                |
+| `pnpm check:docs`                                     | Documented package scripts and supported pnpm executable invocations                        |
+| Husky pre-commit                                      | Lint and formatting for staged files, then TypeScript checking                              |
+| CI (GitHub Actions)                                   | Lint, typecheck, unit tests, module, env, and doc checks, integration tests, e2e, and build |
+
+Run `pnpm check:modules` after resolving the `@gen-module-todo` markers and
+replacing the scaffold description and URL fields, before generating the
+migration. Follow the [module completion workflow](AGENT_SKILLS.md#module-completion)
+for the checks beyond that gate. Keep Git hooks enabled and fix the cause of a
+failed hook.
